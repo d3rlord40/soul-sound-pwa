@@ -497,9 +497,6 @@
       }
       if (burst) burst.classList.toggle('is-paused', !!document.hidden);
     });
-    var searchView = document.getElementById('search-view');
-    var searchHero = searchView && searchView.querySelector('.hero');
-    if (searchHero) searchHero.insertAdjacentElement('afterend', makePanel('search', 'search'));
     playerView.appendChild(makePanel('player', 'player'));
     var selector = document.getElementById('bankai-select');
     if (selector) selector.addEventListener('change', function () { applyPlayer(currentTheme()); });
