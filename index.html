@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v36</p>
+    <p class="soul-update-help-version">Versão do app: v37</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2849,7 +2849,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v36'));
+ card4.appendChild(el('p','v26-note','Versão do app: v37'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -3891,6 +3891,22 @@ window.__soulV30={version:30,isSpecial:isSpecial,createTheme:createTheme,themeFr
 .v31-update-go{margin-left:auto;flex:none;min-height:48px;border:0;border-radius:999px;padding:11px 18px;background:#fff;color:#4c1d95;font:inherit;font-weight:800;cursor:pointer}
 .v31-update-later{flex:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:transparent;color:#fff;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.v31-sheet,.v31-update-banner{animation:none}.v31-apk-btn:active{transform:none}}
+/* v37 aviso bonito de nova versão (app e site) */
+.v31-update-banner.v37{left:12px;right:12px;padding:16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:radial-gradient(ellipse at 88% -10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--v24-accent,#a78bfa) 62%,#2a1650),#831843 130%);box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06) inset}
+body.v30-special .v31-update-banner.v37,body[data-soul-romantic="true"] .v31-update-banner.v37{background:radial-gradient(ellipse at 88% -10%,rgba(255,255,255,.4),transparent 55%),linear-gradient(135deg,#7c3aed,#db2777 130%)}
+.v37-update-ico{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);animation:v37-sparkle 1.8s ease-in-out infinite}
+@keyframes v37-sparkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(10deg)}}
+.v37-update-tx{flex:1;min-width:0}
+.v31-update-banner.v37 strong{font-size:17px;letter-spacing:.2px}
+.v31-update-banner.v37 small{color:#f5ecff;font-size:13.5px}
+.v37-update-actions{flex:none;display:flex;flex-direction:column;gap:8px}
+.v31-update-banner.v37 .v31-update-go{margin:0;min-height:48px;padding:11px 16px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.v31-update-banner.v37 .v31-update-later{width:auto;height:auto;min-height:40px;padding:8px 16px;border-radius:999px;font-weight:700}
+.v37-update-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:10002;max-width:min(92vw,480px);padding:13px 18px;border-radius:999px;background:linear-gradient(135deg,#4c1d95,#831843);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:700;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55);animation:v31-sheet-in .3s ease both}
+.v37-update-toast[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.v37-update-ico{animation:none}.v37-update-toast{animation:none}}
+@media(max-width:380px){.v31-update-banner.v37{flex-wrap:wrap}.v37-update-actions{flex-direction:row;width:100%}.v37-update-actions .v31-update-go{flex:1}}
+
 </style>
 <script id="soul-v31-js">
 (function(){
@@ -4022,49 +4038,102 @@ var settingsEl=$('settings-view');
 if(settingsEl&&window.MutationObserver)new MutationObserver(function(){placeApk()}).observe(settingsEl,{childList:true});
 setInterval(refresh,1200);
 
-/* ===== 3. Nova versão sem fechar o app ===== */
-var CURRENT_VERSION=36,updateSeen=0,updateBanner=null,checking=false;
-function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname}
-function updateSilenced(){try{return Math.max(Number(localStorage.getItem('soulUpdateDismissedV')||0),Number(localStorage.getItem('soulUpdateTriedV')||0))}catch(e){return 0}}
-function showUpdateBanner(version){
- if(isNativeApp())return;
- if(version<=CURRENT_VERSION||version<=updateSilenced())return;
- updateSeen=version;
- if(!updateBanner){
-  updateBanner=el('div','v31-update-banner');updateBanner.id='v31-update-banner';
-  updateBanner.setAttribute('role','status');
-  var tx=el('div');
-  tx.appendChild(el('strong',null,'Nova versão chegou ✨'));
-  var sub=el('small',null,'Toque pra atualizar, sem fechar o app.');sub.id='v31-update-sub';
-  tx.appendChild(sub);
-  var go=el('button','v31-update-go','Atualizar');go.type='button';go.id='v31-update-go';
-  go.addEventListener('click',applyUpdate);
-  var later=el('button','v31-update-later','✕');later.type='button';later.id='v31-update-later';
-  later.setAttribute('aria-label','Atualizar depois');
-  later.addEventListener('click',function(){updateBanner.hidden=true;try{localStorage.setItem('soulUpdateDismissedV',String(updateSeen))}catch(e){}});
-  updateBanner.append(tx,go,later);
-  document.body.appendChild(updateBanner);
+/* ===== 3. Nova versão: aviso bonito no app e no site (v37) =====
+   Nativo (APK 1.12): SignedWebUpdate.checkAndInstall só roda no onCreate e o
+   conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
+   versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
+   mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
+var CURRENT_VERSION=37,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
+function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
+function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function updateSilenced(){return Math.max(lsGet('soulUpdateDismissedV'),lsGet('soulUpdateTriedV'))}
+function buildBanner(){
+ updateBanner=el('div','v31-update-banner v37');updateBanner.id='v31-update-banner';
+ updateBanner.setAttribute('role','status');updateBanner.setAttribute('aria-live','polite');
+ var ico=el('div','v37-update-ico','✨');ico.setAttribute('aria-hidden','true');
+ var tx=el('div','v37-update-tx');
+ var title=el('strong',null,'Nova versão chegou ✨');title.id='v37-update-title';
+ var sub=el('small',null,'');sub.id='v31-update-sub';
+ tx.append(title,sub);
+ var actions=el('div','v37-update-actions');
+ var go=el('button','v31-update-go','Atualizar agora');go.type='button';go.id='v31-update-go';
+ go.addEventListener('click',applyUpdate);
+ var later=el('button','v31-update-later','Depois');later.type='button';later.id='v31-update-later';
+ later.setAttribute('aria-label','Atualizar depois');
+ later.addEventListener('click',function(){
+  updateBanner.hidden=true;
+  if(!updateGuidance)lsSet('soulUpdateDismissedV',updateSeen);
+ });
+ actions.append(go,later);
+ updateBanner.append(ico,tx,actions);
+ document.body.appendChild(updateBanner);
+}
+function paintBanner(){
+ var audio=$('audio'),sub=$('v31-update-sub'),title=$('v37-update-title'),go=$('v31-update-go');
+ if(!sub)return;
+ delete sub.dataset.warned;
+ if(go){go.disabled=false;go.textContent=updateGuidance?'Entendi':'Atualizar agora'}
+ if(updateGuidance){
+  if(title)title.textContent='Quase lá ✨';
+  sub.textContent='A v'+updateSeen+' entra ao abrir o app. Feche o Soul Sound por completo e abra de novo uma vez — suas playlists e conta ficam a salvo.';
+ }else{
+  if(title)title.textContent='Nova versão chegou ✨';
+  if(audio&&!audio.paused)sub.textContent='A v'+updateSeen+' chegou! Sua música vai pausar pra atualizar.';
+  else if(isNativeApp())sub.textContent='A v'+updateSeen+' já está pronta. Toque em Atualizar agora — se pedir, é só fechar e abrir o app uma vez.';
+  else sub.textContent='A v'+updateSeen+' já está pronta. Toque pra atualizar, sem fechar o app.';
  }
- var audio=$('audio');
- var sub2=$('v31-update-sub');
- if(sub2)sub2.textContent=(audio&&!audio.paused)
-  ?'Sua música vai pausar pra atualizar pra v'+version+'.'
-  :'Toque pra atualizar pra v'+version+', sem fechar o app.';
+}
+function showUpdateBanner(version,manual){
+ version=Number(version)||0;
+ if(version<=CURRENT_VERSION)return false;
+ if(!manual&&version<=updateSilenced())return false;
+ updateSeen=version;updateGuidance=false;
+ if(!updateBanner)buildBanner();
+ paintBanner();
  updateBanner.hidden=false;
+ return true;
+}
+function showUpdateGuidance(version){
+ updateSeen=Number(version)||0;updateGuidance=true;
+ if(!updateBanner)buildBanner();
+ paintBanner();
+ updateBanner.hidden=false;
+ return true;
+}
+var updateToast=null,toastTimer=null;
+function showUpdateToast(msg){
+ if(!updateToast){
+  updateToast=el('div','v37-update-toast');updateToast.id='v37-update-toast';
+  updateToast.setAttribute('role','status');updateToast.setAttribute('aria-live','polite');
+  document.body.appendChild(updateToast);
+ }
+ updateToast.textContent=msg;updateToast.hidden=false;
+ if(toastTimer)clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){if(updateToast)updateToast.hidden=true},4200);
 }
 async function applyUpdate(){
+ if(updateGuidance){if(updateBanner)updateBanner.hidden=true;return}
  var audio=$('audio');
  if(audio&&!audio.paused){
   var sub=$('v31-update-sub');
   if(sub&&sub.dataset.warned!=='1'){
    sub.dataset.warned='1';
-   sub.textContent='A música vai pausar. Toque em Atualizar de novo pra confirmar.';
+   sub.textContent='A música vai pausar pra atualizar pra v'+updateSeen+'. Toque em Atualizar agora de novo pra confirmar.';
    return;
   }
   try{audio.pause()}catch(e){}
  }
- try{localStorage.setItem('soulUpdateTriedV',String(updateSeen))}catch(e){}
+ lsSet('soulUpdateTriedV',updateSeen);
  var go=$('v31-update-go');if(go){go.disabled=true;go.textContent='Atualizando…'}
+ if(isNativeApp()){
+  /* Sem ponte nativa: reload mantém o snapshot da sessão. Marca pra, se
+     continuar na antiga, orientar uma única vez a fechar/abrir. */
+  lsSet('soulUpdateReloadedV',updateSeen);
+  try{location.reload()}catch(e){}
+  return;
+ }
  try{
   if('serviceWorker' in navigator){
    var regs=await navigator.serviceWorker.getRegistrations();
@@ -4077,24 +4146,66 @@ async function applyUpdate(){
  }catch(e){}
  try{location.reload()}catch(e){}
 }
-async function checkUpdate(){
- if(isNativeApp())return;
- if(checking||document.hidden)return;
+async function checkUpdate(manual){
+ if(checking)return 0;
+ if(document.hidden&&!manual)return 0;
  checking=true;
  try{
   var url='https://d3rlord40.github.io/soul-sound-pwa/sw.js?check='+Date.now();
   var resp=await fetch(url,{cache:'no-store'});
-  if(!resp.ok)return;
+  if(!resp.ok)throw new Error('http '+resp.status);
   var text=await resp.text();
-  var m=text.match(/v(\d+)"/)||text.match(/Versão do app: v(\d+)/);
-  if(m&&Number(m[1])>CURRENT_VERSION)showUpdateBanner(Number(m[1]));
- }catch(e){}finally{checking=false}
+  var m=text.match(/soul-sound-static-v\d+-v(\d+)/)||text.match(/v(\d+)"/);
+  var version=m?Number(m[1]):0;
+  if(version>CURRENT_VERSION){
+   showUpdateBanner(version,!!manual);
+  }else if(manual){
+   showUpdateToast('Você já está na versão mais nova 💜 (v'+CURRENT_VERSION+')');
+  }
+  return version;
+ }catch(e){
+  if(manual)showUpdateToast('Não consegui checar agora. Confira a internet e tente de novo.');
+  return 0;
+ }finally{checking=false}
+}
+function placeUpdateCheck(){
+ var settings=$('settings-view');if(!settings)return;
+ if($('v37-check-update'))return;
+ var anchorBtn=$('v26-update-btn');
+ var host=anchorBtn&&anchorBtn.parentNode;
+ if(!host){
+  if(!settings.children.length)return;
+  var card=el('section','v26-card');card.id='v37-update-card';
+  card.appendChild(el('h2',null,'Atualização'));
+  card.appendChild(el('p','v26-note','Versão do app: v37. Toque pra procurar uma versão nova.'));
+  host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
+ }
+ var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
+ b.addEventListener('click',async function(){
+  b.disabled=true;var old=b.textContent;b.textContent='Procurando…';
+  await checkUpdate(true);
+  b.disabled=false;b.textContent=old;
+ });
+ host.appendChild(b);
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
-window.addEventListener('focus',checkUpdate);
-setInterval(checkUpdate,15*60*1000);
-setTimeout(checkUpdate,8000);
-window.__soulV31={version:33,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
+window.addEventListener('focus',function(){checkUpdate()});
+setInterval(function(){checkUpdate()},15*60*1000);
+setInterval(placeUpdateCheck,1200);
+placeUpdateCheck();
+var settingsObsEl=$('settings-view');
+if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeUpdateCheck()}).observe(settingsObsEl,{childList:true});
+(function(){
+ var reloaded=lsGet('soulUpdateReloadedV');
+ if(reloaded&&reloaded<=CURRENT_VERSION)lsDel('soulUpdateReloadedV');
+ else if(reloaded>CURRENT_VERSION){
+  lsDel('soulUpdateReloadedV'); /* mostra uma vez só, nunca em loop */
+  setTimeout(function(){showUpdateGuidance(reloaded)},2500);
+ }
+})();
+setTimeout(function(){checkUpdate()},8000);
+window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
+window.__soulV37={version:37,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 

@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "soul-sound-static-v19-v36";
+const CACHE = "soul-sound-static-v20-v37";
 const SAFE = new Set(["index.html", "manifest.webmanifest", "icons/soul-sound.svg", "icons/soul-sound-192.png", "icons/soul-sound-512.png", "assets/anime-themes.css", "assets/player-search-redesign.css", "assets/anime-themes.js", "assets/exclusive-playlist-client.js", "supabase-config.js"]);
 self.addEventListener("install", event => event.waitUntil((async () => {
   const c = await caches.open(CACHE);
