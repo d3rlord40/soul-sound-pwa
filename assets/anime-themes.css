@@ -570,3 +570,17 @@ body[data-soul-theme][data-environment]:not([data-soul-romantic="true"]):not([da
   background-size: cover;
   background-repeat: no-repeat;
 }
+
+/* v32: novos modos liberados, grade de ícones, sem selos */
+body[data-soul-theme="one-piece"]{--anime-accent:#ffcf4d;--anime-accent-soft:rgba(255,207,77,.24);--anime-deep:#2e2108;--anime-card:#211a0d;--anime-line:#9a7a24;--anime-text:#fff8e6;--bankai-color:#ffcf4d;--bankai-soft:rgba(255,207,77,.3);--bankai-bg:#33260c;--bankai-glow:rgba(255,207,77,.6);--scene-accent:#ffe29a;--scene-glow:rgba(255,207,77,.26);--scene-deep:#2a1e08;--orange:#ffcf4d}
+body[data-soul-theme="dragon-ball"]{--anime-accent:#57b6ff;--anime-accent-soft:rgba(87,182,255,.24);--anime-deep:#0f2038;--anime-card:#0d1828;--anime-line:#2f6ea8;--anime-text:#eaf6ff;--bankai-color:#9fd8ff;--bankai-soft:rgba(87,182,255,.3);--bankai-bg:#122a47;--bankai-glow:rgba(159,216,255,.65);--scene-accent:#bfe6ff;--scene-glow:rgba(87,182,255,.26);--scene-deep:#0d1b33;--orange:#57b6ff}
+body[data-soul-theme="chainsaw-man"]{--anime-accent:#ff7a1a;--anime-accent-soft:rgba(255,122,26,.24);--anime-deep:#331809;--anime-card:#221208;--anime-line:#9a4d16;--anime-text:#fff1e6;--bankai-color:#ff7a1a;--bankai-soft:rgba(255,122,26,.32);--bankai-bg:#3a1c0a;--bankai-glow:rgba(255,122,26,.62);--scene-accent:#ffb37a;--scene-glow:rgba(255,122,26,.26);--scene-deep:#2b1408;--orange:#ff7a1a}
+body[data-soul-theme="solo-leveling"]{--anime-accent:#a855f7;--anime-accent-soft:rgba(168,85,247,.26);--anime-deep:#1d0b38;--anime-card:#150a28;--anime-line:#6d35b8;--anime-text:#f4eaff;--bankai-color:#c084fc;--bankai-soft:rgba(168,85,247,.34);--bankai-bg:#240f45;--bankai-glow:rgba(192,132,252,.66);--scene-accent:#d8b4fe;--scene-glow:rgba(168,85,247,.28);--scene-deep:#150a2e;--orange:#a855f7}
+.anime-theme-choice__badge{display:none!important}
+.anime-theme-panel__grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
+.anime-theme-choice{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:14px 4px 11px!important;border-radius:18px!important;text-align:center!important;min-height:96px}
+.anime-theme-choice__swatch{width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+.anime-theme-choice__icon{width:30px!important;height:30px!important}
+.anime-theme-choice__copy{align-items:center!important}
+.anime-theme-choice__name{font-size:12px!important;line-height:1.2!important;text-align:center}
+@media(max-width:420px){.anime-theme-panel__grid{gap:7px!important}.anime-theme-choice{min-height:88px;padding:11px 2px 9px!important}.anime-theme-choice__swatch{width:46px!important;height:46px!important}}

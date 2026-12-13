@@ -1,24 +1,32 @@
-/* Soul Sound theme picker. Premium choices are previews only and never unlock a theme. */
+/* Soul Sound theme picker. Todos os modos liberados, sem selos; a escolha fica salva. */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'soulSoundAnimeThemeV1';
   var FREE_THEME = 'bleach';
   var themes = [
-    { id: 'bleach', name: 'Bleach', tier: 'GRÁTIS', free: true, accent: '#ff6847', deep: '#291719' },
-    { id: 'attack-titan', name: 'Attack on Titan', tier: 'PRÉVIA PREMIUM', free: false, accent: '#c88950', deep: '#2b211a' },
-    { id: 'naruto', name: 'Naruto', tier: 'PRÉVIA PREMIUM', free: false, accent: '#f19a36', deep: '#302014' },
-    { id: 'black-clover', name: 'Black Clover', tier: 'PRÉVIA PREMIUM', free: false, accent: '#76bb76', deep: '#17251b' },
-    { id: 'jujutsu-kaisen', name: 'Jujutsu Kaisen', tier: 'PRÉVIA PREMIUM', free: false, accent: '#ba83ef', deep: '#251a31' },
-    { id: 'demon-slayer', name: 'Demon Slayer', tier: 'PRÉVIA PREMIUM', free: false, accent: '#65cbb8', deep: '#142824' }
+    { id: 'bleach', name: 'Bleach', accent: '#ff6847', deep: '#291719' },
+    { id: 'attack-titan', name: 'Attack on Titan', accent: '#c88950', deep: '#2b211a' },
+    { id: 'naruto', name: 'Naruto', accent: '#f19a36', deep: '#302014' },
+    { id: 'black-clover', name: 'Black Clover', accent: '#76bb76', deep: '#17251b' },
+    { id: 'jujutsu-kaisen', name: 'Jujutsu Kaisen', accent: '#ba83ef', deep: '#251a31' },
+    { id: 'demon-slayer', name: 'Demon Slayer', accent: '#65cbb8', deep: '#142824' },
+    { id: 'one-piece', name: 'One Piece', accent: '#ffcf4d', deep: '#2a1e08' },
+    { id: 'dragon-ball', name: 'Dragon Ball', accent: '#57b6ff', deep: '#0d1b33' },
+    { id: 'chainsaw-man', name: 'Chainsaw Man', accent: '#ff7a1a', deep: '#2b1408' },
+    { id: 'solo-leveling', name: 'Solo Leveling', accent: '#a855f7', deep: '#150a2e' }
   ];
   var details = {
-    'bleach': { meter:'reiatsu', skill:'Bankai', button:'✦ Modo Bankai', choice:'Escolha seu Bankai', card:'Seu Bankai', environments:['Soul Society','Hueco Mundo','Karakura'], options:['Ichigo · Tensa Zangetsu','Byakuya · Senbonzakura Kageyoshi','Hitsugaya · Daiguren Hyōrinmaru','Yamamoto · Zanka no Tachi'], styles:['Lâmina negra, energia concentrada e avanço veloz.','Milhares de lâminas rosadas em uma dança precisa.','Gelo e dragão: uma aura fria, cristalina e expansiva.','Chamas intensas, calor e poder concentrado.'] },
+    'bleach': { meter:'Reiatsu · pressão espiritual', skill:'Bankai', button:'✦ Modo Bankai', choice:'Escolha seu Bankai', card:'Seu Bankai', environments:['Soul Society','Hueco Mundo','Karakura'], options:['Ichigo · Tensa Zangetsu','Byakuya · Senbonzakura Kageyoshi','Hitsugaya · Daiguren Hyōrinmaru','Yamamoto · Zanka no Tachi'], styles:['Lâmina negra, energia concentrada e avanço veloz.','Milhares de lâminas rosadas em uma dança precisa.','Gelo e dragão: uma aura fria, cristalina e expansiva.','Chamas intensas, calor e poder concentrado.'] },
     'jujutsu-kaisen': { meter:'Energia Amaldiçoada', skill:'Expansão de Domínio', button:'✦ Ativar Expansão de Domínio', choice:'Escolha uma técnica visual', card:'Técnica selecionada', environments:['Colégio Técnico','Shibuya à noite','Domínio abstrato'], options:['Véu violeta','Espiral de energia','Círculo de barreira','Fenda prismática'], styles:['Ondas violeta abstratas; animação decorativa.','Espirais luminosas em estilo original.','Anéis concêntricos de luz, sem representar uma técnica real.','Fendas geométricas em cores roxas.'] },
     'naruto': { meter:'Chakra', skill:'Modo Sábio', button:'✦ Ativar Modo Sábio', choice:'Escolha uma forma visual', card:'Forma selecionada', environments:['Vila da Folha','Vale do Fim','Monte Myōboku'], options:['Redemoinho laranja','Folhas ao vento','Espiral de chakra','Aura dourada'], styles:['Redemoinhos laranja abstratos; efeito apenas visual.','Folhas geométricas em movimento lento.','Espirais luminosas originais.','Brilho dourado decorativo, sem medir chakra real.'] },
     'attack-titan': { meter:'Poder de Titã', skill:'Transformação de Titã', button:'✦ Visualizar Transformação', choice:'Escolha uma cena visual', card:'Cena selecionada', environments:['Distrito murado','Muralha ao entardecer','Campo aberto'], options:['Pulso carmesim','Muralha em névoa','Rastro de impacto','Brasa no horizonte'], styles:['Pulso carmesim abstrato; não representa uma transformação real.','Névoa geométrica sobre uma muralha original.','Linhas de impacto estilizadas e decorativas.','Brasa e luz no horizonte, sem personagens oficiais.'] },
     'black-clover': { meter:'Mana', skill:'Grimório', button:'✦ Abrir Grimório', choice:'Escolha um efeito de grimório', card:'Efeito selecionado', environments:['Reino Clover','Floresta encantada','Torre de grimórios'], options:['Página esmeralda','Círculo rúnico','Rajada de folhas','Luz arcana'], styles:['Páginas abstratas em verde; recurso visual decorativo.','Círculo geométrico original, sem símbolos oficiais.','Folhas estilizadas com brilho verde.','Pontos de luz e formas abstratas.'] },
-    'demon-slayer': { meter:'Respiração', skill:'Técnica', button:'✦ Ativar Técnica visual', choice:'Escolha um efeito de respiração', card:'Efeito selecionado', environments:['Cidade Taishō','Floresta de glicínias','Montanha noturna'], options:['Onda azul','Fluxo turquesa','Brasa escarlate','Névoa lunar'], styles:['Onda abstrata em azul; não simula uma técnica real.','Fluxos turquesa decorativos.','Brasa escarlate em formas geométricas.','Névoa azulada e brilho suave.'] }
+    'demon-slayer': { meter:'Respiração', skill:'Técnica', button:'✦ Ativar Técnica visual', choice:'Escolha um efeito de respiração', card:'Efeito selecionado', environments:['Cidade Taishō','Floresta de glicínias','Montanha noturna'], options:['Onda azul','Fluxo turquesa','Brasa escarlate','Névoa lunar'], styles:['Onda abstrata em azul; não simula uma técnica real.','Fluxos turquesa decorativos.','Brasa escarlate em formas geométricas.','Névoa azulada e brilho suave.'] },
+    'one-piece': { meter:'Haki', skill:'Gear 5', button:'✦ Ativar Gear 5', choice:'Escolha seu estilo de luta', card:'Seu Gear 5', environments:['Mar aberto','Ilha do amanhecer','Navio ao pôr do sol'], options:['Tambores da libertação','Haki do Conquistador','Nuvem branca','Punho gigante'], styles:['Batida livre e nuvens brancas em volta.','Ondas de haki que fazem o ar tremer.','Leveza e risada no meio da batalha.','Impacto enorme, direto e sem medo.'] },
+    'dragon-ball': { meter:'Ki', skill:'Ultra Instinto', button:'✦ Ativar Ultra Instinto', choice:'Escolha sua transformação', card:'Sua transformação', environments:['Céu sobre as nuvens','Planeta distante','Arena celestial'], options:['Aura prateada','Ki azul profundo','Brilho dourado','Calma absoluta'], styles:['Aura prateada e corpo que se move sozinho.','Ki concentrado, frio e preciso.','Energia dourada explodindo pra cima.','Mente vazia, reflexo perfeito.'] },
+    'chainsaw-man': { meter:'Energia do motor', skill:'Motosserra', button:'✦ Ligar a motosserra', choice:'Escolha seu contrato', card:'Seu contrato', environments:['Cidade neon','Beco chuvoso','Oficina abandonada'], options:['Motor acelerado','Corrente em chamas','Fúria laranja','Corte giratório'], styles:['Motor roncando e faíscas voando.','Corrente quente cortando o ar.','Energia bruta, sem freio.','Giro rápido que rasga tudo.'] },
+    'solo-leveling': { meter:'Energia das sombras', skill:'Exército das Sombras', button:'✦ Erga-se', choice:'Escolha sua sombra', card:'Sua sombra', environments:['Portal sombrio','Masmorra azul','Trono das sombras'], options:['Soldado das sombras','Chamas violetas','Olhos no escuro','Monarca desperto'], styles:['Uma sombra se levanta ao seu lado.','Chamas violetas subindo em silêncio.','Olhos brilhando na escuridão.','Presença de monarca, calma e pesada.'] },
   };
 
   function make(tag, className, text) {
@@ -34,7 +42,11 @@
     naruto: ['M12 4a8 8 0 1 0 8 8', 'M12 8a4 4 0 1 0 4 4', 'M12 12h.01'],
     'black-clover': ['M5 18c5 0 10-5 14-13', 'M6 7c4 0 7 2 8 5', 'M5 18l1-5'],
     'jujutsu-kaisen': ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18', 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10', 'M12 10v4'],
-    'demon-slayer': ['M3 14c3-6 6-6 9 0s6 6 9 0', 'M3 18c3-6 6-6 9 0s6 6 9 0', 'M12 4v3']
+    'demon-slayer': ['M3 14c3-6 6-6 9 0s6 6 9 0', 'M3 18c3-6 6-6 9 0s6 6 9 0', 'M12 4v3'],
+    'one-piece': ['M12 3v13', 'M5 12a7 7 0 0 0 14 0', 'M3 12h4M17 12h4', 'M12 16v5'],
+    'dragon-ball': ['M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16', 'M9 9l1.5 1.5M15 9l-1.5 1.5M12 14l1.5 1.5'],
+    'chainsaw-man': ['M4 14h11l5-4v6l-5-2', 'M6 14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5', 'M8 8h6'],
+    'solo-leveling': ['M12 3l3 6 6 1-4.5 4 1.5 6L12 17l-6 3 1.5-6L3 10l6-1z'],
   };
 
   function makeThemeIcon(theme) {
@@ -60,7 +72,7 @@
     var title = make('h2', '', 'Escolha um tema de anime');
     title.id = 'anime-themes-title-' + sequence;
     copy.appendChild(title);
-    var intro = make('p', 'anime-theme-panel__intro', 'Toque em um ícone para mudar as cores e os efeitos visuais. Bleach é grátis; as demais opções são prévias temporárias, sem compra ou desbloqueio.');
+    var intro = make('p', 'anime-theme-panel__intro', 'Toque em um ícone para mudar as cores, o cenário e os efeitos. Todos os modos estão liberados e a escolha fica salva.');
     intro.id = 'anime-themes-help-' + sequence;
     copy.appendChild(intro);
     head.appendChild(copy);
@@ -74,7 +86,7 @@
       button.type = 'button';
       button.dataset.themeChoice = theme.id;
       button.setAttribute('aria-pressed', 'false');
-      button.setAttribute('aria-label', 'Tema ' + theme.name + (theme.free ? ', grátis' : ', prévia Premium temporária'));
+      button.setAttribute('aria-label', 'Tema ' + theme.name);
       button.setAttribute('aria-describedby', intro.id);
       button.style.setProperty('--preview-a', theme.accent);
       button.style.setProperty('--preview-b', theme.deep);
@@ -83,12 +95,11 @@
       button.appendChild(swatch);
       var copy = make('span', 'anime-theme-choice__copy');
       copy.appendChild(make('span', 'anime-theme-choice__name', theme.name));
-      copy.appendChild(make('span', 'anime-theme-choice__badge', theme.tier));
       button.appendChild(copy);
       grid.appendChild(button);
     });
     panel.appendChild(grid);
-    var status = make('p', 'anime-theme-panel__status', 'Tema Bleach grátis ativo.');
+    var status = make('p', 'anime-theme-panel__status', 'Modo Bleach ativo.');
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
@@ -198,7 +209,11 @@
     'jujutsu-kaisen': 'domain',
     'naruto': 'sage',
     'attack-titan': 'titan',
-    'demon-slayer': 'breathing'
+    'demon-slayer': 'breathing',
+    'one-piece': 'sage',
+    'dragon-ball': 'domain',
+    'chainsaw-man': 'titan',
+    'solo-leveling': 'grimoire'
   };
 
   function modeEffectsAllowed() {
@@ -521,14 +536,13 @@
         if (romanticActive) return;
         var theme = themes.find(function (item) { return item.id === button.dataset.themeChoice; });
         if (!theme) return;
-        if (theme.free) applyTheme(theme, 'Tema Bleach grátis ativo. Personalização aplicada ao Reprodutor.', true);
-        else applyTheme(theme, 'Prévia Premium temporária: ' + theme.name + '. Não há compra ou desbloqueio disponível.', false);
+        applyTheme(theme, 'Modo ' + theme.name + ' ativo e salvo.', true);
       });
     });
     var saved = '';
     try { saved = window.localStorage.getItem(STORAGE_KEY) || ''; } catch (_) { /* Use the free default. */ }
     var initialTheme = themes.find(function (theme) { return theme.id === saved; }) || themes[0];
-    applyTheme(initialTheme, initialTheme.free ? 'Tema Bleach grátis ativo.' : 'Prévia Premium temporária: ' + initialTheme.name + '. Não há compra ou desbloqueio disponível.', false);
+    applyTheme(initialTheme, 'Modo ' + initialTheme.name + ' ativo.', false);
     var observer = new MutationObserver(function (records) {
       var theme = currentTheme();
       records.forEach(function (record) {
@@ -542,7 +556,7 @@
     observer.observe(playerView, { childList: true, characterData: true, subtree: true });
     window.soulSoundAnimeThemes = Object.freeze({
       active: function () { return document.body.dataset.soulTheme || FREE_THEME; },
-      available: function () { return themes.map(function (theme) { return { id: theme.id, free: theme.free }; }); }
+      available: function () { return themes.map(function (theme) { return { id: theme.id }; }); }
     });
   }
 
