@@ -181,21 +181,22 @@ function exclusiveAudiusPage(value) {
 async function resolveExclusiveTrack(row) {
   const page = exclusiveAudiusPage(row.source_url);
   if (!page || typeof row.title !== 'string' || typeof row.artist !== 'string' ||
-      typeof audiusGet !== 'function') return null;
+      typeof normalizeAudiusTrack !== 'function') return null;
   const title = row.title.normalize('NFC').trim();
   const artist = row.artist.normalize('NFC').trim();
   if (!title || !artist) return null;
-  // Only send the slug from the public Audius URL to Audius search, never private playlist titles/artists.
-  const slug = new URL(page).pathname.split('/').filter(Boolean).at(-1) || '';
-  if (!slug) return null;
-  const tracks = await audiusGet('tracks/search?query=' + encodeURIComponent(slug) + '&limit=20');
-  const exact = tracks.filter(track => {
-    const candidate = exclusiveAudiusPage(track.foreign_landing_url);
-    const candidateTitle = String(track.title || '').normalize('NFC').trim();
-    const candidateArtist = String(track.creator || '').normalize('NFC').trim();
-    return candidate === page && candidateTitle === title && candidateArtist === artist;
+  // Resolve only the public URL supplied by the private row. No private titles are sent.
+  const response = await fetch('https://api.audius.co/v1/resolve?url=' + encodeURIComponent(page), {
+    mode: 'cors', credentials: 'omit', cache: 'no-store', headers: {Accept: 'application/json'}
   });
-  return exact.length === 1 ? exact[0] : null;
+  if (!response.ok) return null;
+  const body = await response.json();
+  const track = normalizeAudiusTrack(body && body.data);
+  if (!track) return null;
+  const candidate = exclusiveAudiusPage(track.foreign_landing_url);
+  const candidateTitle = String(track.title || '').normalize('NFC').trim();
+  const candidateArtist = String(track.creator || '').normalize('NFC').trim();
+  return candidate === page && candidateTitle === title && candidateArtist === artist ? track : null;
 }
 
 function activateExclusivePlaylist(user) {
