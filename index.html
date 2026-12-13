@@ -97,7 +97,64 @@ footer{color:#ddd2f2}
 .install-app-button{display:block;margin:14px auto 0;min-height:48px;padding:10px 18px;border:1px solid #c4b5fd;border-radius:11px;background:#c4b5fd;color:#1e1033;font-weight:800;cursor:pointer}
 .install-app-button[hidden]{display:none}
 </style>
-<script id="soul-v26-shared-capture">window.__soulSharedCode=(location.hash.match(/^#playlist=([A-Za-z0-9_-]+)$/)||[])[1]||"";</script></head><body><div id="startup-splash" role="status" aria-label="Carregando o Soul Sound" inert><span class="splash-mark" aria-hidden="true">✦</span><span class="splash-loading">Carregando…</span></div><script>(function(){var splash=document.getElementById('startup-splash');if(!splash)return;var reduced=false;try{reduced=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);window.setTimeout(function(){if(splash.hidden)return;splash.classList.add('is-leaving');window.setTimeout(function(){splash.hidden=true},reduced?0:140)},reduced?180:420)}catch(error){splash.hidden=true}})();</script><section class="auth-gate" id="auth-gate" aria-labelledby="auth-title" aria-hidden="false"><div class="auth-card"><div class="auth-brand"><span class="auth-brandmark" aria-hidden="true">✦</span><span>SOUL SOUND<span style="color:#a78bfa">.</span></span></div><h1 id="auth-title">Entre no seu universo</h1><p class="auth-intro" id="auth-description">Ouça músicas abertas e monte seu universo sonoro. Sem conta você já ouve e cria playlists neste aparelho. Login é opcional.</p><button class="auth-guest" id="auth-guest" type="button">▶ Ouvir agora sem conta</button><p class="auth-guest-note">Sem conta você já ouve e cria playlists neste aparelho. Login é opcional.</p><div class="auth-divider" aria-hidden="true">ou entre com sua conta</div><p class="auth-warning" id="auth-config-warning">O login está temporariamente indisponível. Você ainda pode ouvir agora como visitante, sem conta.</p><form id="auth-form" novalidate><label class="auth-field" id="auth-email-wrap" for="auth-email">Email<input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" maxlength="254" required autocapitalize="none" spellcheck="false" aria-describedby="auth-email-error"><small class="auth-field-error" id="auth-email-error" aria-live="polite"></small></label><label class="auth-field" id="auth-password-wrap" for="auth-password">Senha<input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required aria-describedby="auth-password-hint auth-password-error"><small class="auth-hint" id="auth-password-hint" hidden>Use de 8 a 128 caracteres. Dica: uma frase fácil de lembrar e difícil de adivinhar.</small><small class="auth-field-error" id="auth-password-error" aria-live="polite"></small><button class="auth-toggle" id="auth-password-toggle" type="button" aria-controls="auth-password" aria-pressed="false">Mostrar senha</button></label><label class="auth-field" id="auth-confirm-wrap" for="auth-confirm" hidden>Confirme a senha<input id="auth-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="auth-confirm-error"><small class="auth-field-error" id="auth-confirm-error" aria-live="polite"></small><button class="auth-toggle" id="auth-confirm-toggle" type="button" aria-controls="auth-confirm" aria-pressed="false">Mostrar senha</button></label><label class="auth-field" id="auth-code-wrap" for="auth-code" hidden>Código numérico enviado por email<input id="auth-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="one-time-code" placeholder="123456" aria-describedby="auth-code-error"><small class="auth-field-error" id="auth-code-error" aria-live="polite"></small></label><button class="auth-submit" id="auth-submit" type="submit">Entrar</button></form><button class="auth-switch" id="auth-switch" type="button">Criar conta</button><button class="auth-switch" id="auth-forgot" type="button">Esqueci minha senha</button><button class="auth-switch" id="auth-back" type="button" hidden>← Voltar</button><button class="auth-switch" id="auth-resend" type="button" hidden>Reenviar código</button><p class="auth-message" id="auth-message" role="status" aria-live="polite"></p><p class="auth-privacy">Seus dados ficam salvos neste aparelho. Use uma senha só sua e não compartilhe o código enviado por email.</p></div></section><div class="wrap" id="app-shell" hidden aria-hidden="true" inert><header><a href="#inicio" class="brand"><span class="brandmark">✦</span><span>SOUL SOUND<span style="color:#a78bfa">.</span></span></a><nav class="headright" aria-label="Navegação"><a href="#musicas-online">Ouvir</a><a href="#audius-heading">Audius</a><a class="tag" href="#musicas-online">Seu universo musical ↗</a></nav><div class="auth-account" id="auth-account" hidden aria-label="Conta autenticada"><span id="auth-account-email"></span><button class="logout-button" id="auth-logout" type="button">Sair</button></div></header>
+<script id="soul-v26-shared-capture">window.__soulSharedCode=(location.hash.match(/^#playlist=([A-Za-z0-9_-]+)$/)||[])[1]||"";</script></head><body><div id="startup-splash" role="status" aria-label="Carregando o Soul Sound" inert><span class="splash-mark" aria-hidden="true">✦</span><span class="splash-loading">Carregando…</span></div>
+<style id="soul-v30-early-style">
+html.v30-hold #auth-gate{display:none!important}
+#startup-splash{animation:none!important;flex-direction:column;gap:16px;background:radial-gradient(ellipse at 50% 38%,#4c1d95 0%,#2a1245 45%,#0d0a14 78%)!important}
+.splash-mark{animation:v30-splash-float 1.6s ease-in-out infinite!important;will-change:transform,opacity}
+.splash-loading{animation:v30-splash-fade 1.6s ease-in-out infinite;will-change:opacity}
+.splash-love{color:#f5d0fe;font-size:19px;font-weight:800;text-align:center;padding:0 28px;min-height:28px;animation:v30-love-in .7s ease both}
+@keyframes v30-splash-float{0%,100%{transform:rotate(-7deg) translateY(0) scale(1)}50%{transform:rotate(-7deg) translateY(-9px) scale(1.06)}}
+@keyframes v30-splash-fade{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes v30-love-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.splash-mark,.splash-loading,.splash-love{animation:none!important}}
+</style>
+<script id="soul-v30-early-js">
+(function(){
+'use strict';
+var SPECIAL='moc.liamg@59365179m'.split('').reverse().join('');
+var splash=document.getElementById('startup-splash');if(!splash)return;
+var email='',hasSession=false,guest=false;
+try{
+ var id=localStorage.getItem('soulSoundSupabaseActiveSessionV1');
+ if(id){hasSession=true;var raw=localStorage.getItem('soulSoundSupabaseSessionV1:'+encodeURIComponent(id));
+  if(raw){var rec=JSON.parse(raw);email=String(rec.email||'').toLowerCase()}}
+ guest=localStorage.getItem('soulSoundGuestV1')==='1';
+}catch(e){}
+var special=email===SPECIAL;
+window.__soulV30Early={special:special,hasSession:hasSession,guest:guest};
+if(hasSession||guest)document.documentElement.classList.add('v30-hold');
+if(special){
+ document.documentElement.classList.add('v30-special-early');
+ var msgs=['Você é uma pessoa maravilhosa 💜','Você é fantástica ✨','Você é importante 💜','Você é especial 🌸'];
+ var love=document.createElement('div');love.className='splash-love';love.id='splash-love';love.textContent=msgs[0];
+ splash.appendChild(love);
+ var i=0;window.__soulV30LoveTimer=setInterval(function(){
+  i=(i+1)%msgs.length;love.textContent=msgs[i];
+  love.style.animation='none';void love.offsetWidth;love.style.animation='';
+ },1600);
+}
+var start=Date.now(),done=false;
+function finish(){
+ if(done)return;done=true;
+ document.documentElement.classList.remove('v30-hold');
+ if(window.__soulV30LoveTimer)clearInterval(window.__soulV30LoveTimer);
+ splash.classList.add('is-leaving');
+ setTimeout(function(){splash.hidden=true},180);
+}
+var reduced=false;try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+var minShow=special?2600:(reduced?200:700);
+var iv=setInterval(function(){
+ var shell=document.getElementById('app-shell');
+ var elapsed=Date.now()-start;
+ var resolved=window.__soulAuthResolved===true;
+ if(elapsed>=minShow&&(!hasSession&&!guest||resolved||(shell&&!shell.hidden)||elapsed>9000)){
+  clearInterval(iv);finish();
+ }
+},90);
+})();
+</script>
+<section class="auth-gate" id="auth-gate" aria-labelledby="auth-title" aria-hidden="false"><div class="auth-card"><div class="auth-brand"><span class="auth-brandmark" aria-hidden="true">✦</span><span>SOUL SOUND<span style="color:#a78bfa">.</span></span></div><h1 id="auth-title">Entre no seu universo</h1><p class="auth-intro" id="auth-description">Ouça músicas abertas e monte seu universo sonoro. Sem conta você já ouve e cria playlists neste aparelho. Login é opcional.</p><button class="auth-guest" id="auth-guest" type="button">▶ Ouvir agora sem conta</button><p class="auth-guest-note">Sem conta você já ouve e cria playlists neste aparelho. Login é opcional.</p><div class="auth-divider" aria-hidden="true">ou entre com sua conta</div><p class="auth-warning" id="auth-config-warning">O login está temporariamente indisponível. Você ainda pode ouvir agora como visitante, sem conta.</p><form id="auth-form" novalidate><label class="auth-field" id="auth-email-wrap" for="auth-email">Email<input id="auth-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" maxlength="254" required autocapitalize="none" spellcheck="false" aria-describedby="auth-email-error"><small class="auth-field-error" id="auth-email-error" aria-live="polite"></small></label><label class="auth-field" id="auth-password-wrap" for="auth-password">Senha<input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required aria-describedby="auth-password-hint auth-password-error"><small class="auth-hint" id="auth-password-hint" hidden>Use de 8 a 128 caracteres. Dica: uma frase fácil de lembrar e difícil de adivinhar.</small><small class="auth-field-error" id="auth-password-error" aria-live="polite"></small><button class="auth-toggle" id="auth-password-toggle" type="button" aria-controls="auth-password" aria-pressed="false">Mostrar senha</button></label><label class="auth-field" id="auth-confirm-wrap" for="auth-confirm" hidden>Confirme a senha<input id="auth-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="auth-confirm-error"><small class="auth-field-error" id="auth-confirm-error" aria-live="polite"></small><button class="auth-toggle" id="auth-confirm-toggle" type="button" aria-controls="auth-confirm" aria-pressed="false">Mostrar senha</button></label><label class="auth-field" id="auth-code-wrap" for="auth-code" hidden>Código numérico enviado por email<input id="auth-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" autocomplete="one-time-code" placeholder="123456" aria-describedby="auth-code-error"><small class="auth-field-error" id="auth-code-error" aria-live="polite"></small></label><button class="auth-submit" id="auth-submit" type="submit">Entrar</button></form><button class="auth-switch" id="auth-switch" type="button">Criar conta</button><button class="auth-switch" id="auth-forgot" type="button">Esqueci minha senha</button><button class="auth-switch" id="auth-back" type="button" hidden>← Voltar</button><button class="auth-switch" id="auth-resend" type="button" hidden>Reenviar código</button><p class="auth-message" id="auth-message" role="status" aria-live="polite"></p><p class="auth-privacy">Seus dados ficam salvos neste aparelho. Use uma senha só sua e não compartilhe o código enviado por email.</p></div></section><div class="wrap" id="app-shell" hidden aria-hidden="true" inert><header><a href="#inicio" class="brand"><span class="brandmark">✦</span><span>SOUL SOUND<span style="color:#a78bfa">.</span></span></a><nav class="headright" aria-label="Navegação"><a href="#musicas-online">Ouvir</a><a href="#audius-heading">Audius</a><a class="tag" href="#musicas-online">Seu universo musical ↗</a></nav><div class="auth-account" id="auth-account" hidden aria-label="Conta autenticada"><span id="auth-account-email"></span><button class="logout-button" id="auth-logout" type="button">Sair</button></div></header>
 <main id="inicio" tabindex="-1"><div class="view-nav" role="group" aria-label="Páginas do Soul Sound"><button type="button" class="view-button" data-view-target="search" aria-label="Buscar músicas" title="Buscar músicas" aria-pressed="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span class="view-button-label">Buscar</span></button><button type="button" class="view-button" data-view-target="player" aria-label="Reprodutor" title="Reprodutor" aria-pressed="false"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1"></path><rect x="3" y="12" width="4" height="7" rx="2"></rect><rect x="17" y="12" width="4" height="7" rx="2"></rect><path d="M7 19a5 5 0 0 0 5 3h2"></path></svg><span class="view-button-label">Player</span></button></div><div id="player-feedback" class="player-feedback" aria-live="polite"></div><div id="search-view" class="app-view" data-app-view="search"><section class="hero" aria-labelledby="titulo"><div class="herocontent"><div class="eyebrow">Música aberta</div><h1 id="titulo">Encontre sua próxima <span>música.</span></h1><p class="lead">Busque uma faixa ou escolha um estilo para ver resultados reais do Audius.</p><div class="heroactions"><a class="btn primary" href="#audius-query">Começar a ouvir <span aria-hidden="true">↓</span></a></div></div><div class="herofoot">Soul Sound · Audius</div></section>
 <section class="section" id="musicas-online"><div class="online"><div class="kicker">Catálogo aberto</div><h2>Buscar músicas</h2><p class="sectiondesc">Busque por faixa ou explore um estilo.</p><section class="openverse-library" aria-labelledby="audius-heading"><h3 id="audius-heading">Buscar música</h3><p class="audius-notice">Resultados reais do Audius. A disponibilidade do stream pode mudar; confira autoria e página da faixa.</p><form class="audius-search" id="audius-form"><label for="audius-query">Título, artista ou estilo</label><div class="audius-search-row"><input id="audius-query" type="search" maxlength="120" placeholder="Ex.: lo-fi, piano ou artista"><button type="submit" id="audius-search-button">Buscar</button></div></form><div class="discovery-head"><h4>Descobrir por estilo</h4><p>Termos de busca — não são recomendações personalizadas.</p></div><div class="search-suggestions" role="group" aria-label="Descobrir músicas por estilo"><button type="button" data-query="lo-fi instrumental">Lo-fi</button><button type="button" data-query="piano ambient">Piano ambient</button><button type="button" data-query="jazz guitar">Jazz</button><button type="button" data-query="electronic music">Eletrônica</button><button type="button" data-query="acoustic guitar">Acústica</button><button type="button" data-query="rock instrumental">Rock</button></div><section class="discovery-tracks" aria-labelledby="discovery-tracks-heading"><div class="discovery-tracks-head"><div><h4 id="discovery-tracks-heading">Para descobrir</h4><p>Faixas reais do Audius para explorar. Sem personalização e sem reprodução automática.</p></div></div><p class="discovery-tracks-status" id="discovery-tracks-status" aria-live="polite">Carregando sugestões do Audius…</p><div class="discovery-tracks-list" id="discovery-tracks-list"></div><button type="button" class="discovery-retry" id="discovery-retry" hidden>Tentar novamente</button></section><p class="audius-status" id="audius-status" aria-live="polite">Escolha um estilo ou busque para ver resultados disponíveis no Audius.</p><div class="audius-results" id="audius-results" aria-label="Resultados do Audius"></div></section><section class="favorites-panel" id="favorites-panel" hidden aria-labelledby="favorites-heading"><h3 id="favorites-heading">musicas favoritas</h3><p>Favoritos salvos neste aparelho; com conta, sincronizam quando o serviço estiver ativo. As faixas continuam vindo do Audius.</p><div id="favorites-list" class="audius-results"></div><p id="favorites-empty">Adicione uma faixa nos resultados do Audius para começar.</p></section><section class="favorites-panel" id="exclusive-playlist-panel" hidden aria-labelledby="exclusive-playlist-heading"><h3 id="exclusive-playlist-heading">Exclusivamente para você</h3><p id="exclusive-playlist-status" role="status" aria-live="polite"></p><ol id="exclusive-playlist-items"></ol></section></div></div><div id="player-view" class="app-view" data-app-view="player" hidden><section class="section" id="reprodutor"><section class="spirit-settings" aria-labelledby="environment-heading"><div class="settings-copy"><div class="kicker">Personalize sua jornada</div><h2 id="environment-heading">Escolha seu ambiente</h2><p>O cenário muda as cores do Soul Sound e fica salvo neste aparelho quando o navegador permite.</p></div><div class="environment-buttons" role="group" aria-label="Ambiente espiritual"><button class="environment-button" type="button" data-environment="soul-society" aria-pressed="true">Soul Society</button><button class="environment-button" type="button" data-environment="hueco-mundo" aria-pressed="false">Hueco Mundo</button><button class="environment-button" type="button" data-environment="karakura" aria-pressed="false">Karakura</button></div><p class="environment-status" id="environment-status" aria-live="polite">Ambiente: Soul Society.</p></section><div class="player" id="player"><canvas id="spirit-particles" class="spirit-particles" aria-hidden="true"></canvas><div class="playerhead"><div><div class="kicker">Sua música, sua energia</div><h2>Reprodutor espiritual</h2></div><button class="btn bankai" id="bankai" type="button" aria-pressed="false">✦ Modo Bankai</button></div><label class="bankai-choice">Escolha seu Bankai<select id="bankai-select"><option value="ichigo">Ichigo · Tensa Zangetsu</option><option value="sakura">Byakuya · Senbonzakura Kageyoshi</option><option value="ice">Hitsugaya · Daiguren Hyōrinmaru</option><option value="fire">Yamamoto · Zanka no Tachi</option></select></label><section class="bankai-card" aria-labelledby="bankai-card-heading"><div class="bankai-card-copy"><div class="kicker" id="bankai-card-heading">Seu Bankai</div><strong id="bankai-name">Ichigo · Tensa Zangetsu</strong><p id="bankai-style">Lâmina negra, energia concentrada e avanço veloz.</p><span class="bankai-state" id="bankai-state" aria-live="polite">Modo Bankai desligado</span></div><button class="particle-toggle" id="particles-toggle" type="button" aria-pressed="false" aria-describedby="particles-help">Partículas: desligadas</button><p id="particles-help" class="particles-help">Partículas sutis no player; pausam durante pausa, aba oculta ou redução de movimento.</p></section><p class="player-empty" id="player-empty"><strong>Nenhuma música selecionada.</strong> Use a busca e toque em ▶ numa faixa.</p><div class="playerbody"><div class="player-cover" role="img" aria-label="Arte abstrata ilustrativa do Soul Sound, não é a capa original da faixa"><span class="player-cover__core" aria-hidden="true">✦</span><span class="player-cover__label">Soul Sound · arte visual</span></div><div class="trackinfo"><div class="playinglabel" id="state-label">Sem música selecionada</div><div class="playingtitle" id="track-title">Escolha uma faixa do Audius</div><div class="playingsub" id="track-subtitle">Busque uma faixa e toque para iniciar a reprodução</div></div></div><div class="transport"><button class="roundbtn" id="prev" type="button" aria-label="Música anterior" disabled>⏮</button><button class="roundbtn mainplay" id="play" type="button" aria-label="Reproduzir" disabled>▶</button><button class="roundbtn" id="next" type="button" aria-label="Próxima música" disabled>⏭</button></div><div class="timeline"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posição da música" disabled><span id="duration">0:00</span></div><div class="playerbottom"><label class="volume">Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="1"></label><button class="try-another" id="try-another" type="button" disabled>Ouvir outra versão</button></div><div class="reiatsu-meter" id="reiatsu-panel"><div class="reiatsu-label"><span>Reiatsu</span><span id="visual-label">Aguardando a música</span></div><div class="spiritual-pressure" id="spiritual-pressure" role="meter" aria-label="Pressão espiritual, graves de 40 a 180 hertz" aria-valuemin="0" aria-valuemax="100"><div class="spiritual-pressure-label"><span>Pressão espiritual · graves 40–180 Hz</span><span id="spiritual-pressure-value">Aguardando a música</span></div><div class="spiritual-pressure-track"><div class="spiritual-pressure-fill" id="spiritual-pressure-fill"></div></div></div><canvas id="reiatsu-wave" aria-hidden="true"></canvas><button class="ambient-toggle" id="ambient-toggle" type="button" aria-pressed="false">Ativar ambiente decorativo</button></div><p class="playerhint" id="player-message">Atribuição, origem e licença aparecem nos resultados e durante a reprodução. As ondas reagem quando a música permite.</p><audio id="audio" preload="metadata"></audio></div></section>
 <div class="note"><strong>Créditos e licenças:</strong> o Audius indexa áudio de fontes externas. Confira autoria, licença e página original de cada faixa; Confira autoria, licença e página original de cada faixa.</div></div><button type="button" class="install-app-button" id="install-app-button" hidden>Instalar o Soul Sound</button></main><footer><span><b>SOUL SOUND.</b> Feito para quem vive música.</span><span>Áudio aberto, escuta livre.</span></footer></div>
@@ -420,7 +477,7 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
  async function refreshSession(saved){const generation=authGeneration;if(refreshPromise?.generation===generation&&refreshPromise.userId===saved.userId)return refreshPromise.promise;const promise=(async()=>{if(!refreshStillCurrent(saved,generation))return null;const data=await request('/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:saved.refresh_token}});if(!data.access_token||!data.refresh_token)throw Error('A renovação da sessão não retornou tokens válidos.');if(!refreshStillCurrent(saved,generation))return null;const user=await request('/user',{accessToken:data.access_token});if(user.id!==saved.userId||String(user.email||'').toLowerCase()!==String(saved.email).toLowerCase()||!isVerified(user,saved.email))throw Error('A sessão não pertence a este email confirmado.');if(!refreshStillCurrent(saved,generation))return null;saveSession(data,user,saved.email);return user})();const pending={generation,userId:saved.userId,promise};refreshPromise=pending;try{return await promise}finally{if(refreshPromise===pending)refreshPromise=null}}
  function scheduleRefresh(){clearTimeout(refreshTimer);if(!currentSession)return;const session=currentSession,generation=authGeneration,delay=Math.max(10000,session.expires_at-Date.now()-60000);refreshTimer=setTimeout(()=>{if(currentSession===session)refreshSession(session).catch(()=>{if(generation!==authGeneration||currentSession!==session)return;clearCurrentSession();showLogin('A sessão expirou ou não pôde ser renovada. Entre novamente com a rede disponível.')})},Math.min(delay,2147480000))}
  async function resumeSession(){const generation=authGeneration;let saved=null;try{saved=storedSession();if(!saved)return false;const user=await refreshSession(saved);if(generation!==authGeneration||!user)return false;await showApp(user);return true}catch(error){if(generation===authGeneration){try{const s=local();if(saved&&s.getItem(SESSION_POINTER)===saved.userId)s.removeItem(SESSION_POINTER)}catch{}announce('Não foi possível renovar a sessão. Entre novamente com a rede disponível.')}return false}}
- async function showApp(user){const generation=authGeneration;guestMode=false;try{localStorage.removeItem(GUEST_KEY)}catch{}currentUser=user;favoriteUser=false;await setupFavoritesForUser(user);if(generation!==authGeneration||currentUser?.id!==user.id)return;revealApp(user.email||'','Sair');activateExclusivePlaylist(user)}function revealApp(label,actionLabel){gate.hidden=true;gate.setAttribute('aria-hidden','true');gate.inert=true;shell.hidden=false;shell.setAttribute('aria-hidden','false');shell.inert=false;document.getElementById('auth-account-email').textContent=label;document.getElementById('auth-logout').textContent=actionLabel;document.getElementById('auth-account').hidden=false;history.replaceState({soulSoundView:desiredView,authenticated:!guestMode,guest:guestMode},'',desiredHash);window.dispatchEvent(new PopStateEvent('popstate',{state:{soulSoundView:desiredView}}));try{document.getElementById('inicio').focus({preventScroll:true})}catch{}}function enterAsGuest(){guestMode=true;currentUser=null;favoriteUser=false;document.getElementById('favorites-panel').hidden=true;try{localStorage.setItem(GUEST_KEY,'1')}catch{}revealApp('Visitante','Entrar / criar conta')}
+ async function showApp(user){const generation=authGeneration;guestMode=false;try{localStorage.removeItem(GUEST_KEY)}catch{}currentUser=user;favoriteUser=false;await setupFavoritesForUser(user);if(generation!==authGeneration||currentUser?.id!==user.id)return;revealApp(user.email||'','Sair');activateExclusivePlaylist(user)}function revealApp(label,actionLabel){window.__soulAuthResolved=true;gate.hidden=true;gate.setAttribute('aria-hidden','true');gate.inert=true;shell.hidden=false;shell.setAttribute('aria-hidden','false');shell.inert=false;document.getElementById('auth-account-email').textContent=label;document.getElementById('auth-logout').textContent=actionLabel;document.getElementById('auth-account').hidden=false;history.replaceState({soulSoundView:desiredView,authenticated:!guestMode,guest:guestMode},'',desiredHash);window.dispatchEvent(new PopStateEvent('popstate',{state:{soulSoundView:desiredView}}));try{document.getElementById('inicio').focus({preventScroll:true})}catch{}}function enterAsGuest(){guestMode=true;currentUser=null;favoriteUser=false;document.getElementById('favorites-panel').hidden=true;try{localStorage.setItem(GUEST_KEY,'1')}catch{}revealApp('Visitante','Entrar / criar conta')}
  function setMode(next){
   mode=next;form.reset();announce('');clearFieldErrors();passInput.type='password';confirmInput.type='password';
   const signup=next==='signup',signupVerify=next==='verify',recoveryRequest=next==='recoveryRequest',recoveryOtp=next==='recoveryOtp',recoveryReset=next==='recoveryReset',codeMode=signupVerify||recoveryOtp;
@@ -440,7 +497,7 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
   emailInput.value=(signupVerify||recoveryOtp||recoveryReset)?pendingEmail:'';
   const focusTarget=codeMode?codeInput:recoveryReset?passInput:emailInput;focusTarget.focus();
  }
- function showLogin(text=''){recoverySession=null;favoriteUser=false;guestMode=false;gate.hidden=false;gate.setAttribute('aria-hidden','false');gate.inert=false;shell.hidden=true;shell.setAttribute('aria-hidden','true');shell.inert=true;document.getElementById('auth-account').hidden=true;document.getElementById('auth-account-email').textContent='';setMode('login');announce(text);document.getElementById('auth-config-warning').dataset.configured=String(configured());if(!configured()){announce('O login está temporariamente indisponível, mas você pode ouvir agora como visitante.');submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}else{submit.disabled=false;switcher.disabled=false;forgot.disabled=false;resend.disabled=false}}
+ function showLogin(text=''){window.__soulAuthResolved=true;recoverySession=null;favoriteUser=false;guestMode=false;gate.hidden=false;gate.setAttribute('aria-hidden','false');gate.inert=false;shell.hidden=true;shell.setAttribute('aria-hidden','true');shell.inert=true;document.getElementById('auth-account').hidden=true;document.getElementById('auth-account-email').textContent='';setMode('login');announce(text);document.getElementById('auth-config-warning').dataset.configured=String(configured());if(!configured()){announce('O login está temporariamente indisponível, mas você pode ouvir agora como visitante.');submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}else{submit.disabled=false;switcher.disabled=false;forgot.disabled=false;resend.disabled=false}}
  async function submitSignup(email,password){const result=await request('/signup',{method:'POST',body:{email,password}});pendingEmail=email;try{sessionStorage.setItem('soulSoundPendingSignupEmailV1',email)}catch{}setMode('verify');announce(result?.user?.identities?.length===0?'Este email já está cadastrado. Entre ou solicite outro código.':'Enviamos um código numérico ao email. Digite-o para confirmar o cadastro.');}
  async function submitVerify(email,code){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'signup'}});const user=result.user||result.session?.user;if(!isVerified(user,email)||!result.access_token||!result.refresh_token)throw Error('O código não confirmou o email ou o servidor não retornou uma sessão confirmada.');saveSession(result,user,email);announce('Email confirmado. Bem-vindo(a) ao Soul Sound!');await showApp(user)}
  async function submitLogin(email,password){const result=await request('/token?grant_type=password',{method:'POST',body:{email,password}});if(!result.access_token||!result.refresh_token)throw Error('Login sem sessão válida foi recusado.');const user=await request('/user',{accessToken:result.access_token});if(!isVerified(user,email))throw Error('Email ainda não confirmado. Use o código enviado antes de entrar.');saveSession(result,user,email);await showApp(user)}
@@ -495,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v29</p>
+    <p class="soul-update-help-version">Versão do app: v30</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2766,7 +2823,7 @@ function renderSettings(){
  });
  rowP.sw.id='v26-particles-switch';
  var rowParty=switchRow('Bankai automático','Quando a música está agitada, os efeitos intensificam sozinhos. Desligado, nada acontece automaticamente.',partyOn(),function(on){setParty(on)});
- rowParty.sw.id='v26-party-switch';
+ rowParty.sw.id='v26-party-switch';rowParty.row.id='v26-party-row';
  card2.append(rowP.row,rowParty.row);
  settingsView.appendChild(card2);
 
@@ -2784,7 +2841,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v29'));
+ card4.appendChild(el('p','v26-note','Versão do app: v30'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -3593,6 +3650,201 @@ window.__soulV29={version:29,startFocus:startFocus,stopFocus:stopFocus,focusStat
  monthStats:monthStats,monthSection:monthSection,openKaraoke:openKaraoke,closeKaraoke:closeKaraoke,
  queueNext:queueNext,nextQueue:function(){return nextQueue.slice()},crossfadeOn:crossfadeOn,
  coverPresets:COVER_PRESETS,decorateHome:decorateHome,decorateSettings:decorateSettings,decorateNextButtons:decorateNextButtons};
+})();
+</script>
+
+
+<style id="soul-v30-style">
+body.v30-special{--v30-a:#a855f7;--v30-b:#ec4899;--v30-bg:#160a2e;background:radial-gradient(ellipse at 85% -10%,rgba(236,72,153,.28),transparent 50%),radial-gradient(ellipse at 0% 0%,rgba(168,85,247,.35),transparent 55%),linear-gradient(180deg,#1e0b3d,#120722 60%,#0d0518)!important;color:#faf5ff}
+body.v30-special .v26-card,body.v30-special .v26-shortcut{background:linear-gradient(140deg,rgba(88,28,135,.55),rgba(30,10,55,.9))!important;border-color:rgba(216,180,254,.35)!important}
+body.v30-special .v26-btn.primary,body.v30-special .auth-guest{background:linear-gradient(135deg,var(--v30-a),var(--v30-b))!important;color:#fff!important}
+body.v30-special #v24-mode-btn,body.v30-special #v24-mode-sheet,body.v30-special .anime-theme-panel,
+body.v30-special .spirit-settings,body.v30-special #bankai,body.v30-special .bankai-choice,
+body.v30-special .bankai-card,body.v30-special #reiatsu-panel,body.v30-special #v26-party-row,
+body.v30-special .environment-buttons{display:none!important}
+.v30-section{border:1px solid rgba(216,180,254,.4);border-radius:20px;padding:20px;margin:22px 0;background:radial-gradient(ellipse at 90% 0%,rgba(236,72,153,.35),transparent 55%),linear-gradient(140deg,rgba(88,28,135,.65),rgba(24,8,48,.95));color:#faf5ff}
+.v30-section h2{margin:0 0 6px;font-size:23px;color:#fff}
+.v30-section p{color:#e9d5ff;line-height:1.55;margin:0 0 14px}
+.v30-chips{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.v30-chip{min-height:44px;border:1px solid rgba(216,180,254,.55);background:rgba(76,29,149,.55);color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-weight:700;cursor:pointer}
+.v30-row{display:flex;gap:10px;flex-wrap:wrap}
+.v30-row input{flex:1 1 200px;min-height:52px;border:1px solid rgba(216,180,254,.55);border-radius:13px;background:#170a30;color:#fff;padding:12px 14px;font:inherit;font-size:16px}
+.v30-create{min-height:52px;border:0;border-radius:13px;padding:12px 20px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899);cursor:pointer}
+.v30-status{min-height:24px;color:#f5d0fe;font-weight:700}
+.v30-track{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;border:0;background:transparent;color:#fff;padding:8px;border-radius:13px;font:inherit;text-align:left;cursor:pointer;min-height:62px}
+.v30-track:hover{background:rgba(168,85,247,.18)}
+.v30-track img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.v30-track strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v30-track small{color:#e9d5ff}
+.v30-play-all{min-height:52px;border:0;border-radius:999px;padding:12px 24px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899);cursor:pointer;margin-bottom:12px}
+</style>
+<script id="soul-v30-js">
+(function(){
+'use strict';
+if(window.__soulV30Ready)return;window.__soulV30Ready=true;
+var SPECIAL='moc.liamg@59365179m'.split('').reverse().join('');
+var LOVE=[{"title": "Love Song －Contemporary music style－", "creator": "Jijikita", "duration": 226, "url": "https://api.audius.co/v1/tracks/434254/stream", "artwork_url": "https://val006.open-audio-validator.com/content/Qmb1Nm8SJGJDz3Re3L4L1wKBHr6hZJ7TCkiK132BJf7Gc5/480x480.jpg", "source": "Audius"}, {"title": "Primer Amor", "creator": "RICKYLINDO", "duration": 235, "url": "https://api.audius.co/v1/tracks/294971/stream", "artwork_url": "https://audius-content-4.figment.io/content/QmZj7SToF4cjqqN5nfV9xuZ2z8jWcVBhsuswJfrEszcZkn/480x480.jpg", "source": "Audius"}, {"title": "Ay Amor ", "creator": "Sencillo", "duration": 219, "url": "https://api.audius.co/v1/tracks/356625/stream", "artwork_url": "https://v.monophonic.digital/content/QmQzqF9RkSPiamtnzyrgdWGM4nze9ZLgYGF3KC1XgaVTYj/480x480.jpg", "source": "Audius"}, {"title": "Maejor - I Love You (Zaza Edit) ft. Greeicy", "creator": "zaza", "duration": 185, "url": "https://api.audius.co/v1/tracks/1000377487/stream", "artwork_url": "https://audius.rickyrombo.com/content/01HBRZW2WGV5D56Y26DXT9V97Q/480x480.jpg", "source": "Audius"}, {"title": "Amore - Omer Nadeem x Khiza", "creator": "Omer Nadeem", "duration": 179, "url": "https://api.audius.co/v1/tracks/1769674013/stream", "artwork_url": "https://audius-creator-4.theblueprint.xyz/content/01HKZHPZWYB4ZQH89TC1NXZJQ3/480x480.jpg", "source": "Audius"}, {"title": "Joan Sebastian, SINEGO - Secreto de Amor (Oliverio Luján Rework)", "creator": "Oliveriolujan", "duration": 329, "url": "https://api.audius.co/v1/tracks/1694262173/stream", "artwork_url": "https://v.monophonic.digital/content/01JPNC67DK4YWD3B2ZW7FEAS1F/480x480.jpg", "source": "Audius"}, {"title": "Historia De Un Amor ", "creator": "Sinego", "duration": 196, "url": "https://api.audius.co/v1/tracks/457311/stream", "artwork_url": "https://audius-creator-17.theblueprint.xyz/content/QmNrHrGSGh2xp7KSsqVEjtNXzQimD6duWTBPFigwUiTqR2/480x480.jpg", "source": "Audius"}, {"title": "Another lover - sad love song", "creator": "Ten de Vils", "duration": 180, "url": "https://api.audius.co/v1/tracks/1083919/stream", "artwork_url": "https://audius-creator-4.theblueprint.xyz/content/QmZd561QTzVpUU6JhdLiGZ4iQLAvEon8CgaXvXSxf61ziv/480x480.jpg", "source": "Audius"}, {"title": "El Amor Dura (w/ G4BBA & Realismo Sucio)", "creator": "Broz", "duration": 213, "url": "https://api.audius.co/v1/tracks/1442476019/stream", "artwork_url": "https://val005.open-audio-validator.com/content/01J6V2S31152KRM9FE5HWS4K2B/480x480.jpg", "source": "Audius"}, {"title": "Falling in Love With You Piano", "creator": "SNOmad1🦄", "duration": 206, "url": "https://api.audius.co/v1/tracks/398466/stream", "artwork_url": "https://audius-content-11.figment.io/content/Qmf2jDn5PxCHFg7hwk3iN3LWH9i6bkHYNrWoHhVokrNAAn/480x480.jpg", "source": "Audius"}, {"title": "Can't Help Falling In Love With You", "creator": "SNOmad1🦄", "duration": 253, "url": "https://api.audius.co/v1/tracks/609061681/stream", "artwork_url": "https://val017.open-audio-validator.com/content/01HCK2BEJMSXMP562GS8E5H4GY/480x480.jpg", "source": "Audius"}, {"title": "John Summit & Hayla vs Keys-n-Krates (Jayceeoh Edit) - Where You Are _ Brazilian Love Song", "creator": "JAYCEEOH", "duration": 214, "url": "https://api.audius.co/v1/tracks/1201969513/stream", "artwork_url": "https://v.monophonic.digital/content/QmSEdcFxx1xLEa8uRoVx1bVbgAnJRmaPwaXWhdtEKn4ia4/480x480.jpg", "source": "Audius"}, {"title": "Bob Dylan - Make You Feel My Love (Cover)", "creator": "Euphoryn", "duration": 185, "url": "https://api.audius.co/v1/tracks/152169062/stream", "artwork_url": "https://cn2.mainnet.audiusindex.org/content/01H4N9TGK3HA5V8W4C3MPT6AK3/480x480.jpg", "source": "Audius"}, {"title": "I can't feel - romantic love song", "creator": "Ten de Vils", "duration": 209, "url": "https://api.audius.co/v1/tracks/1075989/stream", "artwork_url": "https://audius-creator-10.theblueprint.xyz/content/QmRpCPnpUiJHPQKKmYqfdnwhF3MhZEWosH1n4HsNHRuEV7/480x480.jpg", "source": "Audius"}, {"title": "Flor de Amor (Dueto Romântico  Dueto Romántico)", "creator": "SlágerHullám", "duration": 170, "url": "https://api.audius.co/v1/tracks/1199647622/stream", "artwork_url": "https://audius-content-8.figment.io/content/baeaaaiqsec5qxhjbh46ekruewpy6l2gjqbgpnmbwpwjudl5xjw7fqkxiuzrs4/480x480.jpg", "source": "Audius"}, {"title": "Este Amor Nunca Se Desvanecerá", "creator": "YUTEN", "duration": 130, "url": "https://api.audius.co/v1/tracks/84663358/stream", "artwork_url": "https://v.monophonic.digital/content/01K40FZP6AKA7E2B2SYFS0J9R4/480x480.jpg", "source": "Audius"}, {"title": "Noches de Amor", "creator": "Spidermonchis", "duration": 175, "url": "https://api.audius.co/v1/tracks/728553/stream", "artwork_url": "https://cn4.mainnet.audiusindex.org/content/QmV9iQWD5jSdGnUpigVjdR4Lq8B8RFpjvCMuy7ZLrmiVwk/480x480.jpg", "source": "Audius"}, {"title": "save one kiss - romantic love song", "creator": "Ten de Vils", "duration": 235, "url": "https://api.audius.co/v1/tracks/499295768/stream", "artwork_url": "https://audius-content-6.figment.io/content/QmXmYXEZdknk4cdQgArd1ACFuyK9h7PVjPE9yJUw9QPyb7/480x480.jpg", "source": "Audius"}, {"title": "as long as you hold me - romantic love song", "creator": "Ten de Vils", "duration": 204, "url": "https://api.audius.co/v1/tracks/1117657/stream", "artwork_url": "https://audius-content-9.figment.io/content/QmSvP4Mi6roHaL3wFs4JFDX5VZrzvsQYTjPb6jAyPp46pz/480x480.jpg", "source": "Audius"}, {"title": "it never ever fails - romantic ballad", "creator": "Ten de Vils", "duration": 193, "url": "https://api.audius.co/v1/tracks/1130083/stream", "artwork_url": "https://v.monophonic.digital/content/QmQCd6xbjHx5Aro3VU8HWipvsj2p7RXcb7wKFXXLvuKtSK/480x480.jpg", "source": "Audius"}];
+var THEME_KEY='soulSoundSpecialThemeV1';
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function lsGet(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function currentEmail(){
+ var label=$('auth-account-email');
+ var t=label?String(label.textContent||'').trim().toLowerCase():'';
+ if(t.indexOf('@')>0)return t;
+ try{
+  var id=localStorage.getItem('soulSoundSupabaseActiveSessionV1');
+  if(id){var raw=localStorage.getItem('soulSoundSupabaseSessionV1:'+encodeURIComponent(id));
+   if(raw)return String(JSON.parse(raw).email||'').toLowerCase()}
+ }catch(e){}
+ return '';
+}
+function isSpecial(){return currentEmail()===SPECIAL}
+
+/* ---------- gerador local de tema a partir da descrição ---------- */
+var PALETTES=[
+ {keys:['estrela','ceu','céu','noite','galaxia','galáxia','universo','lua'],name:'Céu estrelado',a:'#7c3aed',b:'#38bdf8',bg:'#0b0620',particle:'✦'},
+ {keys:['por do sol','pôr do sol','sunset','entardecer','laranja'],name:'Pôr do sol',a:'#f97316',b:'#ec4899',bg:'#2a0f1e',particle:'☀'},
+ {keys:['mar','oceano','praia','azul','agua','água','onda'],name:'Mar calmo',a:'#0ea5e9',b:'#2dd4bf',bg:'#041e2e',particle:'≈'},
+ {keys:['floresta','verde','natureza','magica','mágica','jardim','folha'],name:'Floresta mágica',a:'#22c55e',b:'#a3e635',bg:'#071f12',particle:'❀'},
+ {keys:['rosa','flor','primavera','doce','algodao','algodão'],name:'Rosa suave',a:'#ec4899',b:'#f9a8d4',bg:'#2b0a1e',particle:'🌸'},
+ {keys:['roxo','violeta','lilas','lilás','purpura','púrpura'],name:'Roxo dos sonhos',a:'#a855f7',b:'#ec4899',bg:'#1e0b3d',particle:'💜'},
+ {keys:['dourado','ouro','sol','amarelo'],name:'Dourado',a:'#f59e0b',b:'#fde68a',bg:'#241703',particle:'★'},
+ {keys:['vermelho','fogo','chama','paixao','paixão'],name:'Chama',a:'#ef4444',b:'#f97316',bg:'#260806',particle:'♥'},
+ {keys:['neve','gelo','branco','inverno'],name:'Neve',a:'#93c5fd',b:'#e0f2fe',bg:'#0a1626',particle:'❄'},
+ {keys:['amor','coracao','coração','romantico','romântico'],name:'Amor',a:'#e11d48',b:'#a855f7',bg:'#22071c',particle:'💜'}
+];
+function themeFromDescription(desc){
+ var text=String(desc||'').toLowerCase();
+ var best=null,bestScore=0;
+ PALETTES.forEach(function(p){
+  var score=0;
+  p.keys.forEach(function(k){if(text.indexOf(k)>=0)score++});
+  if(score>bestScore){bestScore=score;best=p}
+ });
+ if(!best){
+  var hash=0;for(var i=0;i<text.length;i++)hash=(hash*31+text.charCodeAt(i))>>>0;
+  best=PALETTES[hash%PALETTES.length];
+ }
+ return {name:best.name,a:best.a,b:best.b,bg:best.bg,particle:best.particle,desc:String(desc||'').slice(0,120)};
+}
+function applyTheme(theme){
+ if(!theme)return;
+ var body=document.body;
+ body.style.setProperty('--v30-a',theme.a);
+ body.style.setProperty('--v30-b',theme.b);
+ body.style.background='radial-gradient(ellipse at 85% -10%,'+theme.b+'55,transparent 50%),radial-gradient(ellipse at 0% 0%,'+theme.a+'66,transparent 55%),linear-gradient(180deg,'+theme.bg+',#0d0518)';
+ body.dataset.v30Theme=theme.name;
+ body.dataset.v30Particle=theme.particle;
+}
+function createTheme(desc){
+ var theme=themeFromDescription(desc);
+ applyTheme(theme);
+ lsSet(THEME_KEY,theme);
+ var st=$('v30-theme-status');
+ if(st)st.textContent='Tema criado pra você: '+theme.name+' '+theme.particle;
+ return theme;
+}
+
+/* ---------- seções especiais ---------- */
+function themeSection(){
+ var sec=el('section','v30-section');sec.id='v30-theme-section';
+ sec.appendChild(el('h2',null,'Descreva seu tema ✨'));
+ sec.appendChild(el('p',null,'Conte como você quer o app e ele cria o tema na hora, do seu jeitinho.'));
+ var chips=el('div','v30-chips');
+ ['Céu estrelado roxo','Pôr do sol rosa','Mar calmo','Floresta mágica','Rosa suave','Amor'].forEach(function(s){
+  var c=el('button','v30-chip',s);c.type='button';
+  c.addEventListener('click',function(){var inp=$('v30-theme-input');if(inp)inp.value=s;createTheme(s)});
+  chips.appendChild(c);
+ });
+ sec.appendChild(chips);
+ var row=el('div','v30-row');
+ var input=document.createElement('input');
+ input.id='v30-theme-input';input.type='text';input.maxLength=120;
+ input.placeholder='Ex.: céu estrelado roxo com rosa';
+ input.setAttribute('aria-label','Descreva seu tema');
+ var btn=el('button','v30-create','Criar meu tema');btn.type='button';btn.id='v30-theme-create';
+ btn.addEventListener('click',function(){
+  var v=input.value.trim();
+  if(!v){var st=$('v30-theme-status');if(st)st.textContent='Descreva um pouquinho o tema que você quer 💜';return}
+  createTheme(v);
+ });
+ input.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();btn.click()}});
+ row.append(input,btn);sec.appendChild(row);
+ var status=el('p','v30-status');status.id='v30-theme-status';status.setAttribute('aria-live','polite');
+ var saved=lsGet(THEME_KEY,null);
+ if(saved&&saved.name)status.textContent='Seu tema: '+saved.name+' '+(saved.particle||'💜');
+ sec.appendChild(status);
+ return sec;
+}
+function loveSection(idSuffix){
+ var sec=el('section','v30-section v30-love');sec.id='v30-love-'+idSuffix;
+ sec.appendChild(el('h2',null,'Feita pra você 💜'));
+ sec.appendChild(el('p',null,'20 músicas de amor, escolhidas com carinho pra você.'));
+ var playAll=el('button','v30-play-all','▶ Tocar tudo');playAll.type='button';playAll.id='v30-love-playall-'+idSuffix;
+ playAll.addEventListener('click',function(){
+  if(window.soulSoundPlayer&&window.soulSoundPlayer.playQueue)window.soulSoundPlayer.playQueue(LOVE.slice(),0);
+ });
+ sec.appendChild(playAll);
+ var list=el('div','v30-love-list');
+ LOVE.forEach(function(t,i){
+  var b=el('button','v30-track');b.type='button';
+  b.setAttribute('aria-label','Tocar '+(t.title||'música'));
+  if(t.artwork_url){var img=document.createElement('img');img.src=t.artwork_url;img.alt='';img.loading='lazy';b.appendChild(img)}
+  else b.appendChild(el('span',null,'💜'));
+  var info=el('span');
+  info.appendChild(el('strong',null,t.title||'Música de amor'));
+  info.appendChild(el('small',null,t.creator||''));
+  b.appendChild(info);
+  var dur=t.duration?Math.floor(t.duration/60)+':'+String(t.duration%60).padStart(2,'0'):'';
+  b.appendChild(el('small',null,dur));
+  b.addEventListener('click',function(){
+   if(window.soulSoundPlayer&&window.soulSoundPlayer.playQueue)window.soulSoundPlayer.playQueue(LOVE.slice(),i);
+  });
+  list.appendChild(b);
+ });
+ sec.appendChild(list);
+ return sec;
+}
+function ensureSections(){
+ var home=$('home-view');
+ if(home&&!$('v30-theme-section')){
+  var anchor=home.querySelector('h1');
+  var theme=themeSection(),love=loveSection('home');
+  if(anchor&&anchor.parentNode===home){anchor.after(love);anchor.after(theme)}
+  else home.prepend(love),home.prepend(theme);
+ }
+ var playlists=$('playlists-view');
+ if(playlists&&!$('v30-love-playlists'))playlists.prepend(loveSection('playlists'));
+}
+function removeSections(){
+ ['v30-theme-section','v30-love-home','v30-love-playlists'].forEach(function(id){
+  var n=$(id);if(n)n.remove();
+ });
+}
+var specialOn=false;
+function refresh(){
+ var on=isSpecial();
+ if(on===specialOn){if(on)ensureSections();return}
+ specialOn=on;
+ document.body.classList.toggle('v30-special',on);
+ if(on){
+  ensureSections();
+  var saved=lsGet(THEME_KEY,null);
+  if(saved)applyTheme(saved);
+  var party=$('v26-party-switch');
+  if(party&&party.getAttribute('aria-checked')==='true')party.click();
+ }else{
+  removeSections();
+  document.body.style.background='';
+ }
+}
+refresh();
+var label=$('auth-account-email');
+if(label&&window.MutationObserver)new MutationObserver(refresh).observe(label,{childList:true,characterData:true,subtree:true});
+setInterval(refresh,1500);
+window.__soulV30={version:30,isSpecial:isSpecial,createTheme:createTheme,themeFromDescription:themeFromDescription,loveTracks:LOVE,refresh:refresh};
 })();
 </script>
 
