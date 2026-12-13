@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#100F12",
-  "theme_color": "#100F12",
+  "background_color": "#120d1d",
+  "theme_color": "#120d1d",
   "icons": [
     {
       "src": "./icons/soul-sound-192.png",
