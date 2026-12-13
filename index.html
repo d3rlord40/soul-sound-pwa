@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v33</p>
+    <p class="soul-update-help-version">Versão do app: v34</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2849,7 +2849,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v33'));
+ card4.appendChild(el('p','v26-note','Versão do app: v34'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4022,7 +4022,7 @@ if(settingsEl&&window.MutationObserver)new MutationObserver(function(){placeApk(
 setInterval(refresh,1200);
 
 /* ===== 3. Nova versão sem fechar o app ===== */
-var CURRENT_VERSION=33,updateSeen=0,updateBanner=null,checking=false;
+var CURRENT_VERSION=34,updateSeen=0,updateBanner=null,checking=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname}
 function updateSilenced(){try{return Math.max(Number(localStorage.getItem('soulUpdateDismissedV')||0),Number(localStorage.getItem('soulUpdateTriedV')||0))}catch(e){return 0}}
 function showUpdateBanner(version){
@@ -4304,6 +4304,307 @@ function paintFocusBadge(){
 paintFocusBadge();
 setInterval(paintFocusBadge,700);
 window.__soulV33={version:33,paintFocusBadge:paintFocusBadge};
+})();
+</script>
+
+
+<style id="soul-v34-style">
+/* v34: aba Playlists organizada e bonita, estilo player moderno.
+   Títulos sempre brancos (contraste em qualquer tema de anime),
+   cartão compacto em linha, ações no menu ⋯. */
+#playlists-view h1,#playlists-view h2,#playlists-view h3,#playlists-view h4,
+#playlists-view .soul-playlists h2,#playlists-view #v21-history h3,
+#playlists-view #favorites-heading,#playlists-view #exclusive-playlist-heading,
+#playlists-view .discovery-tracks-head h4{color:#fff!important}
+#playlists-view .kicker{color:#d8b4fe!important}
+#playlists-view .soul-playlists{padding:18px 16px!important}
+#playlists-view .soul-playlists-desc{color:#e6def7!important}
+#playlists-view .soul-playlists-create{flex-wrap:nowrap!important;margin-top:14px!important}
+#playlists-view .soul-playlists-create input{flex:1!important;min-width:0!important;min-height:46px!important;border-radius:999px!important;padding:11px 16px!important}
+#playlists-view .soul-playlists-create .soul-pl-btn{flex:none!important;min-height:46px!important;border-radius:999px!important;padding:11px 16px!important;white-space:nowrap}
+#playlists-view .soul-playlists-grid{grid-template-columns:1fr!important;gap:8px!important;margin-top:14px!important}
+#playlists-view .soul-playlist-card{display:flex!important;align-items:center!important;gap:12px!important;padding:10px 12px!important;border-radius:14px!important;cursor:pointer}
+#playlists-view .soul-playlist-card:active{background:#2a1f45!important}
+#playlists-view .soul-playlist-cover{width:56px!important;height:56px!important;flex:0 0 56px!important;border-radius:9px!important;overflow:hidden;font-size:24px!important}
+#playlists-view .soul-playlist-card-body{flex:1!important;min-width:0!important;padding:0!important}
+#playlists-view .soul-playlist-card h3{color:#fff!important;font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view .soul-playlist-count{color:#cdc2e6!important;font-size:13px!important;margin:3px 0 0!important}
+#playlists-view .soul-playlist-card .soul-playlist-actions{display:none!important}
+.v34-play{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 20px rgba(124,58,237,.45)}
+.v34-play:active{transform:scale(.94)}
+.v34-menu-btn{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#e9e2fb;font-size:22px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.v34-menu-btn:active{background:rgba(255,255,255,.12)}
+.v34-sheet{position:fixed;inset:0;z-index:10000;display:grid;place-items:end center;padding:14px;background:rgba(6,4,12,.72)}
+.v34-sheet[hidden]{display:none!important}
+.v34-sheet-panel{width:min(520px,100%);border:1px solid #5b4a7d;border-radius:20px;background:linear-gradient(160deg,#241735,#130d20);padding:16px;box-shadow:0 24px 70px rgba(0,0,0,.55);color:#fff}
+.v34-sheet-panel h3{margin:2px 4px 12px;font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v34-sheet-item{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;border:0;border-radius:12px;background:transparent;color:#f5f0ff;font:inherit;font-size:16px;font-weight:600;text-align:left;padding:12px;cursor:pointer}
+.v34-sheet-item:active{background:rgba(255,255,255,.1)}
+.v34-sheet-item.danger{color:#ffb4a8}
+.v34-sheet-item .v34-ico{width:26px;text-align:center;flex:none}
+.v34-sheet-close{width:100%;min-height:48px;margin-top:8px;border:1px solid #5b4a7d;border-radius:999px;background:#211936;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+/* histórico, favoritos, sugestões, exclusiva: linhas limpas */
+#playlists-view .favorites-panel,#playlists-view .v21-panel,#playlists-view .discovery-tracks{padding:16px!important;margin:14px 0!important;border-radius:16px!important}
+#playlists-view #v21-history-list,#playlists-view #exclusive-playlist-items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+#playlists-view #v21-history-list li,#playlists-view #exclusive-playlist-items li{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:nowrap!important;padding:8px 6px!important;border-radius:12px;margin:0!important}
+#playlists-view #v21-history-list li:active,#playlists-view #exclusive-playlist-items li:active{background:rgba(255,255,255,.07)}
+.v34-thumb{width:48px;height:48px;flex:0 0 48px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:20px;font-weight:800}
+.v34-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.v34-row-main{flex:1!important;min-width:0!important;background:none!important;border:0!important;color:#fff!important;font:inherit!important;text-align:left!important;padding:4px 0!important;cursor:pointer}
+.v34-row-main strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.v34-row-main small{display:block;font-size:13px;color:#cdc2e6;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view .soul-playlist-add{flex:none!important;width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #5b4a7d!important;background:transparent!important;color:#e9e2fb!important;font-size:19px!important;display:grid!important;place-items:center}
+#playlists-view .soul-playlist-add:active{background:rgba(255,255,255,.12)!important}
+#playlists-view #favorites-list{display:grid;gap:4px}
+#playlists-view #favorites-list .audius-result{display:flex!important;align-items:center!important;gap:12px!important;padding:8px 6px!important;border:0!important;background:transparent!important;border-radius:12px}
+#playlists-view #favorites-list .audius-result strong{flex:1;min-width:0;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view #favorites-list .audius-result small{display:none!important}
+#playlists-view #favorites-list .audius-play{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:15px}
+#playlists-view #favorites-list .favorite-remove{flex:none;width:42px;height:42px;margin:0;border-radius:50%;background:transparent;color:#ffb4a8;font-size:16px}
+#playlists-view .discovery-tracks-list{display:grid;gap:4px}
+#playlists-view .discovery-track{display:flex!important;align-items:center!important;gap:12px!important;padding:8px 6px!important;border:0!important;background:transparent!important;border-radius:12px}
+#playlists-view .discovery-track-info{flex:1;min-width:0}
+#playlists-view .discovery-track-info strong{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view .discovery-track-info small{display:block;color:#cdc2e6;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view .discovery-track-play{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:15px}
+#playlists-view #exclusive-playlist-items li>span{flex:1;min-width:0;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view #exclusive-playlist-items li>button:not(.soul-playlist-add){flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:15px}
+/* detalhe da playlist: faixas compactas */
+#playlists-view .soul-playlist-detail h3{color:#fff!important}
+#playlists-view .soul-playlist-track{padding:9px 10px!important;gap:11px!important;border-radius:12px!important}
+#playlists-view .soul-playlist-track-cover{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:8px!important;font-size:20px!important}
+#playlists-view .soul-playlist-track-info strong{color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playlists-view .soul-playlist-track-actions{gap:6px!important;flex-wrap:nowrap!important}
+#playlists-view .soul-playlist-track-actions .soul-pl-btn{min-height:42px!important;padding:8px 11px!important;border-radius:999px!important}
+@media(max-width:560px){#playlists-view .soul-playlists-create .soul-pl-btn{padding:11px 13px!important}}
+</style>
+<script id="soul-v34-js">
+(function(){
+'use strict';
+if(window.__soulV34Ready)return;window.__soulV34Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,label){var n=document.createElement(tag);if(cls)n.className=cls;if(label!=null)n.textContent=label;return n}
+/* Duração sã: fontes diferentes mandam segundos ou milissegundos.
+   O total antigo somava o valor cru (ms virando "1328 h").
+   Aqui: até 3h = segundos; acima disso até 3h em ms = milissegundos;
+   o que passar disso é absurdo e fica de fora. */
+function saneSeconds(v){
+ var n=Number(v);
+ if(!isFinite(n)||n<=0)return 0;
+ if(n<=10800)return n;
+ if(n<=10800000)return n/1000;
+ return 0;
+}
+function totalLabel(p){
+ var secs=(p.tracks||[]).reduce(function(a,t){return a+saneSeconds(t.duration)},0);
+ if(!secs)return'';
+ if(secs<3600)return' · '+Math.max(1,Math.round(secs/60))+' min';
+ var h=Math.floor(secs/3600),m=Math.round(secs%3600/60);
+ if(m===60){h++;m=0}
+ return' · '+h+' h '+String(m).padStart(2,'0')+' min';
+}
+function countLabel(p){return p.tracks.length===1?'1 música':p.tracks.length+' músicas'}
+/* conserta durações absurdas já salvas, uma vez */
+(function fixStored(){
+ try{
+  var key='soulSoundPlaylistsV1',raw=localStorage.getItem(key);
+  if(!raw)return;
+  var lists=JSON.parse(raw),changed=false;
+  if(!Array.isArray(lists))return;
+  lists.forEach(function(p){(p.tracks||[]).forEach(function(t){
+   var s=saneSeconds(t.duration);
+   var next=s?Math.round(s):null;
+   if(t.duration!==next&&(Number(t.duration)>10800||!s)){t.duration=next;changed=true}
+  })});
+  if(changed){
+   localStorage.setItem(key,JSON.stringify(lists));
+   if(window.__soulPlaylists&&window.__soulPlaylists.reload)window.__soulPlaylists.reload();
+  }
+ }catch(e){}
+})();
+/* ---------- menu ⋯ da playlist ---------- */
+var sheet=null,sheetPlaylistId=null;
+function ensureSheet(){
+ if(sheet)return sheet;
+ sheet=el('div','v34-sheet');sheet.id='v34-sheet';sheet.hidden=true;
+ sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label','Opções da playlist');
+ var panel=el('div','v34-sheet-panel');
+ var title=el('h3');title.id='v34-sheet-title';
+ var list=el('div');list.id='v34-sheet-list';
+ var close=el('button','v34-sheet-close','Fechar');close.type='button';close.id='v34-sheet-close';
+ close.addEventListener('click',closeSheet);
+ panel.append(title,list,close);
+ sheet.appendChild(panel);
+ sheet.addEventListener('click',function(ev){if(ev.target===sheet)closeSheet()});
+ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&sheet&&!sheet.hidden)closeSheet()});
+ document.body.appendChild(sheet);
+ return sheet;
+}
+function closeSheet(){if(sheet)sheet.hidden=true;sheetPlaylistId=null}
+function cardOf(id){return document.querySelector('.soul-playlist-card[data-playlist-id="'+id+'"]')}
+function actionBtn(card,labels){
+ if(!card)return null;
+ var btns=card.querySelectorAll('.soul-playlist-actions .soul-pl-btn');
+ for(var i=0;i<btns.length;i++){
+  var t=(btns[i].textContent||'').trim();
+  for(var j=0;j<labels.length;j++)if(t.indexOf(labels[j])===0||t===labels[j])return btns[i];
+ }
+ return null;
+}
+function openSheet(id){
+ var lists=(window.__soulPlaylists&&window.__soulPlaylists.list())||[];
+ var p=lists.find(function(x){return x.id===id});if(!p)return;
+ sheetPlaylistId=id;
+ var box=ensureSheet();
+ $('v34-sheet-title').textContent=p.name;
+ var list=$('v34-sheet-list');list.replaceChildren();
+ function item(ico,label,fn,danger){
+  var b=el('button','v34-sheet-item'+(danger?' danger':''));b.type='button';
+  b.dataset.v34Action=label;
+  b.append(el('span','v34-ico',ico),el('span',null,label));
+  b.addEventListener('click',fn);
+  list.appendChild(b);return b;
+ }
+ function clickAction(labels,after){
+  var b=actionBtn(cardOf(id),labels);
+  if(b)b.click();
+  if(after)after();
+ }
+ item('▶','Abrir',function(){closeSheet();clickAction(['Abrir'])});
+ item('🔀','Aleatório',function(){closeSheet();clickAction(['🔀 Aleatório','Aleatório'])});
+ item('✏️','Renomear',function(){closeSheet();clickAction(['Renomear'])});
+ item('↗','Compartilhar',function(){closeSheet();clickAction(['↗ Compartilhar','Compartilhar'])});
+ item('🖼️','Capa da playlist',function(){
+  closeSheet();clickAction(['Abrir']);
+  setTimeout(function(){var panel=$('v29-cover-panel');if(panel)panel.scrollIntoView({behavior:'smooth',block:'center'})},120);
+ });
+ var card=cardOf(id);
+ var delBtn=actionBtn(card,['Confirmar exclusão','Excluir']);
+ var confirming=delBtn&&(delBtn.textContent||'').indexOf('Confirmar')===0;
+ item('🗑️',confirming?'Confirmar exclusão':'Excluir playlist',function(){
+  var b=actionBtn(cardOf(id),['Confirmar exclusão','Excluir']);
+  if(!b){closeSheet();return}
+  var wasConfirm=(b.textContent||'').indexOf('Confirmar')===0;
+  b.click();
+  if(wasConfirm)closeSheet();
+  else openSheet(id); /* reabre já pedindo confirmação */
+ },true);
+ box.hidden=false;
+ var first=list.querySelector('.v34-sheet-item');if(first)first.focus();
+}
+/* ---------- cartões compactos + contagem sã ---------- */
+function enhanceCards(){
+ var lists=(window.__soulPlaylists&&window.__soulPlaylists.list())||[];
+ document.querySelectorAll('#playlists-view .soul-playlist-card').forEach(function(card){
+  var p=lists.find(function(x){return x.id===card.dataset.playlistId});if(!p)return;
+  var count=card.querySelector('.soul-playlist-count');
+  if(count){
+   var label=countLabel(p)+totalLabel(p);
+   if(count.textContent!==label)count.textContent=label;
+  }
+  if(card.dataset.v34)return;card.dataset.v34='1';
+  var play=el('button','v34-play','▶');play.type='button';
+  play.setAttribute('aria-label','Tocar playlist '+p.name);
+  play.addEventListener('click',function(ev){
+   ev.stopPropagation();
+   var b=actionBtn(cardOf(p.id),['▶ Tocar tudo','Tocar tudo']);
+   if(b)b.click();
+  });
+  var menu=el('button','v34-menu-btn','⋯');menu.type='button';
+  menu.setAttribute('aria-label','Opções da playlist '+p.name);
+  menu.addEventListener('click',function(ev){ev.stopPropagation();openSheet(p.id)});
+  card.append(play,menu);
+ });
+ var detail=$('soul-playlist-detail');
+ if(detail&&!detail.hidden){
+  var name=detail.querySelector('h3');
+  var p2=lists.find(function(x){return name&&x.name===name.textContent});
+  var c2=detail.querySelector('.soul-playlist-count');
+  if(p2&&c2){
+   var label2=countLabel(p2)+totalLabel(p2)+' · salvas neste aparelho';
+   if(c2.textContent!==label2)c2.textContent=label2;
+  }
+ }
+}
+/* ---------- linhas limpas: histórico/favoritos/sugestões/exclusiva ---------- */
+function thumb(src){
+ var box=el('span','v34-thumb');
+ if(src){
+  var img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.decoding='async';
+  img.addEventListener('error',function(){img.remove();box.textContent='♪'});
+  box.appendChild(img);
+ }else box.textContent='♪';
+ return box;
+}
+function coverSrc(t){
+ if(!t)return'';
+ var art=t.artwork||{};
+ var src=art['480x480']||art['150x150']||t.artwork_url||t.cover_url||t.image_url||'';
+ return /^https:\/\//.test(src)?src:'';
+}
+function storedList(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function plusIcon(btn){
+ if(!btn||btn.dataset.v34plus)return;
+ btn.dataset.v34plus='1';
+ btn.textContent='＋';
+ btn.setAttribute('aria-label','Adicionar a uma playlist');
+ btn.title='Adicionar a uma playlist';
+}
+function enhanceRows(){
+ var view=$('playlists-view');if(!view)return;
+ view.querySelectorAll('.soul-playlist-add').forEach(plusIcon);
+ /* histórico */
+ var history=storedList('soulSoundHistoryV1');
+ view.querySelectorAll('#v21-history-list li').forEach(function(li,i){
+  if(li.dataset.v34)return;li.dataset.v34='1';
+  var main=li.querySelector('button:not(.soul-playlist-add)');
+  var t=history[i]||{};
+  li.prepend(thumb(coverSrc(t)));
+  if(main){
+   main.classList.add('v34-row-main');
+   var raw=(main.textContent||'').replace(/^▶\s*/,'');
+   var title=t.title||raw,artist=t.creator||'';
+   if(!t.title&&raw.indexOf(' · ')>0){var parts=raw.split(' · ');artist=parts.pop();title=parts.join(' · ')}
+   main.replaceChildren(el('strong',null,title),el('small',null,artist||'Artista não informado'));
+   main.setAttribute('aria-label','Tocar '+title);
+  }
+ });
+ /* favoritos */
+ view.querySelectorAll('#favorites-list .audius-result').forEach(function(card){
+  if(card.dataset.v34)return;card.dataset.v34='1';
+  card.prepend(thumb(''));
+  var play=card.querySelector('.audius-play');
+  if(play){play.textContent='▶';play.setAttribute('aria-label','Tocar favorito')}
+  var remove=card.querySelector('.favorite-remove');
+  if(remove){remove.textContent='✕';remove.setAttribute('aria-label','Remover dos favoritos')}
+ });
+ /* sugestões */
+ view.querySelectorAll('.discovery-track').forEach(function(card){
+  if(card.dataset.v34)return;card.dataset.v34='1';
+  card.prepend(thumb(''));
+  var play=card.querySelector('.discovery-track-play');
+  if(play){play.textContent='▶';play.setAttribute('aria-label','Tocar sugestão')}
+ });
+ /* exclusiva */
+ view.querySelectorAll('#exclusive-playlist-items li').forEach(function(li){
+  if(li.dataset.v34)return;li.dataset.v34='1';
+  li.prepend(thumb(''));
+  li.querySelectorAll('button:not(.soul-playlist-add)').forEach(function(b){
+   if(/tocar|reproduzir/i.test(b.textContent||'')){b.textContent='▶';b.setAttribute('aria-label','Tocar música')}
+  });
+ });
+}
+var busy=false;
+function enhance(){
+ if(busy)return;busy=true;
+ try{enhanceCards();enhanceRows()}catch(e){}
+ busy=false;
+}
+enhance();
+var view=$('playlists-view')||document.body;
+if(window.MutationObserver)new MutationObserver(function(){enhance()}).observe(view,{childList:true,subtree:true});
+setInterval(enhance,900);
+window.__soulV34={version:34,saneSeconds:saneSeconds,totalLabel:totalLabel,openSheet:openSheet,enhance:enhance};
 })();
 </script>
 
