@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v31</p>
+    <p class="soul-update-help-version">Versão do app: v32</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -1520,12 +1520,16 @@ function $(id){return document.getElementById(id)}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 function btn(cls,label,aria){var b=el('button',cls,label);b.type='button';if(aria)b.setAttribute('aria-label',aria);return b}
 var THEMES=[
- {id:'bleach',name:'Bleach',tier:'GRÁTIS'},
- {id:'attack-titan',name:'Attack on Titan',tier:'PRÉVIA PREMIUM'},
- {id:'naruto',name:'Naruto',tier:'PRÉVIA PREMIUM'},
- {id:'black-clover',name:'Black Clover',tier:'PRÉVIA PREMIUM'},
- {id:'jujutsu-kaisen',name:'Jujutsu Kaisen',tier:'PRÉVIA PREMIUM'},
- {id:'demon-slayer',name:'Demon Slayer',tier:'PRÉVIA PREMIUM'}
+ {id:'bleach',name:'Bleach'},
+ {id:'attack-titan',name:'Attack on Titan'},
+ {id:'naruto',name:'Naruto'},
+ {id:'black-clover',name:'Black Clover'},
+ {id:'jujutsu-kaisen',name:'Jujutsu Kaisen'},
+ {id:'demon-slayer',name:'Demon Slayer'},
+ {id:'one-piece',name:'One Piece'},
+ {id:'dragon-ball',name:'Dragon Ball'},
+ {id:'chainsaw-man',name:'Chainsaw Man'},
+ {id:'solo-leveling',name:'Solo Leveling'}
 ];
 function currentTrack(){
  try{if(window.soulSoundPlayer&&window.soulSoundPlayer.getCurrentTrack)return window.soulSoundPlayer.getCurrentTrack()}catch(e){}
@@ -1610,18 +1614,18 @@ topbar.append(closeBtn,modeBtn,topSpacer);inner.appendChild(topbar);
 /* folha do modo anime */
 var modeSheet=el('section','v24-sheet');modeSheet.id='v24-mode-sheet';modeSheet.hidden=true;modeSheet.setAttribute('aria-label','Modo de anime e ambiente');
 modeSheet.appendChild(el('h3',null,'Modo de anime'));
-modeSheet.appendChild(el('p',null,'O reprodutor veste o tema: cores, cena de fundo e efeitos mudam na hora. Bleach é grátis; os outros são prévias, como antes.'));
+modeSheet.appendChild(el('p',null,'Toque em um ícone: cores, cenário de fundo e efeitos mudam na hora. Todos os modos liberados e salvos.'));
 var themeGrid=el('div','v24-theme-grid');
 var themeBtns={};
 THEMES.forEach(function(theme){
  var b=btn('v24-theme-choice');b.dataset.v24Theme=theme.id;b.setAttribute('aria-pressed','false');
- b.appendChild(el('span',null,theme.name));b.appendChild(el('small',null,theme.tier));
+ b.appendChild(el('span',null,theme.name));
  b.addEventListener('click',function(){
   var real=document.querySelector('[data-theme-choice="'+theme.id+'"]');
   if(real){real.click()}
   else{
    document.body.dataset.soulTheme=theme.id;
-   if(theme.id==='bleach'){try{localStorage.setItem('soulSoundAnimeThemeV1',theme.id)}catch(e){}}
+   try{localStorage.setItem('soulSoundAnimeThemeV1',theme.id)}catch(e){}
   }
   syncTheme();
  });
@@ -2087,7 +2091,11 @@ var THEMES={
  'naruto':{glyph:'🍃',color:'#ffb35c',name:'chakra'},
  'jujutsu-kaisen':{glyph:'●',color:'#c99dff',name:'energia roxa'},
  'demon-slayer':{glyph:'✧',color:'#6ddfc8',name:'respiração'},
- 'attack-on-titan':{glyph:'◆',color:'#e7bd87',name:'faíscas douradas'},
+ 'attack-titan':{glyph:'◆',color:'#e7bd87',name:'faíscas douradas'},
+ 'one-piece':{glyph:'☀',color:'#ffcf4d',name:'haki'},
+ 'dragon-ball':{glyph:'✧',color:'#9fd8ff',name:'ki'},
+ 'chainsaw-man':{glyph:'⚙',color:'#ff9a4d',name:'faíscas do motor'},
+ 'solo-leveling':{glyph:'♞',color:'#c084fc',name:'sombras'},
  'black-clover':{glyph:'♣',color:'#7ad881',name:'trevos'}
 };
 function theme(){return THEMES[document.body.dataset.soulTheme]||{glyph:'✦',color:'#c4b5fd',name:'soul'}}
@@ -2841,7 +2849,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v31'));
+ card4.appendChild(el('p','v26-note','Versão do app: v32'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4080,6 +4088,186 @@ window.addEventListener('focus',checkUpdate);
 setInterval(checkUpdate,3*60*1000);
 setTimeout(checkUpdate,8000);
 window.__soulV31={version:31,isInApp:isInApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
+})();
+</script>
+
+<style id="soul-v32-style">
+/* v32 modos de anime: ícones, cenários vivos, habilidade forte, medidor de energia */
+.v24-theme-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:9px!important}
+.v24-theme-choice{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:96px!important;padding:13px 3px 10px!important;border-radius:18px!important;text-align:center!important}
+.v24-theme-choice .v32-ico{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.38),transparent 55%),linear-gradient(145deg,var(--v32-a,#a78bfa),var(--v32-b,#241417));box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.22)}
+.v24-theme-choice .v32-name{font-size:12px;font-weight:800;line-height:1.2;color:#fff}
+.v24-theme-choice[aria-pressed="true"] .v32-ico{box-shadow:0 0 0 2px #fff,0 0 26px var(--v32-a,#a78bfa)}
+.v24-theme-choice small{display:none!important}
+.v32-meter{margin-top:18px;padding:13px 16px 15px;border:1px solid color-mix(in srgb,var(--v24-accent) 45%,transparent);border-radius:16px;background:rgba(10,8,16,.55)}
+.v32-meter-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.v32-meter-label{font-size:13px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;color:var(--v24-scene)}
+.v32-meter-value{font-size:13px;font-weight:800;color:#fff}
+.v32-meter-track{height:10px;margin-top:9px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.v32-meter-fill{height:100%;width:8%;border-radius:99px;background:linear-gradient(90deg,var(--v24-accent),#fff);box-shadow:0 0 16px var(--v24-accent);transition:width .25s ease}
+body.v32-skill-on .v32-meter-fill{filter:brightness(1.35)}
+body.v32-skill-on .v24-full-bg{filter:saturate(1.45) brightness(1.12)}
+body.v32-skill-on .v24-cover{box-shadow:0 28px 64px rgba(0,0,0,.6),0 0 0 2px var(--v24-accent),0 0 74px var(--v24-accent)}
+.v32-explosion{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.v32-explosion .v32-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0%,var(--v32-a,#a78bfa) 34%,transparent 72%);animation:v32-flash .9s ease-out both}
+.v32-explosion .v32-ring{position:absolute;left:50%;top:46%;width:120px;height:120px;margin:-60px;border:4px solid var(--v32-a,#a78bfa);border-radius:50%;animation:v32-ring 1.15s cubic-bezier(.16,.7,.3,1) both}
+.v32-explosion .v32-ring.r2{animation-delay:.14s;border-color:#fff}
+.v32-explosion .v32-ring.r3{animation-delay:.28s}
+.v32-explosion .v32-slash{position:absolute;left:-10%;top:44%;width:120%;height:7px;border-radius:99px;background:linear-gradient(90deg,transparent,#fff,var(--v32-a,#a78bfa),transparent);transform:rotate(-16deg);animation:v32-slash .8s ease-out both;box-shadow:0 0 34px var(--v32-a,#a78bfa)}
+.v32-explosion .v32-skill-name{position:relative;text-align:center;color:#fff;font-size:clamp(34px,10vw,58px);font-weight:1000;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 34px var(--v32-a,#a78bfa),0 4px 18px rgba(0,0,0,.7);animation:v32-name 1.35s ease both;padding:0 18px}
+.v32-explosion .v32-skill-name small{display:block;font-size:15px;letter-spacing:3px;margin-top:8px;color:var(--v32-scene,#e9d5ff)}
+@keyframes v32-flash{0%{opacity:0}14%{opacity:.95}100%{opacity:0}}
+@keyframes v32-ring{0%{transform:scale(.25);opacity:1}100%{transform:scale(6.2);opacity:0}}
+@keyframes v32-slash{0%{transform:rotate(-16deg) translateX(-60%);opacity:0}25%{opacity:1}100%{transform:rotate(-16deg) translateX(45%);opacity:0}}
+@keyframes v32-name{0%{transform:scale(.6);opacity:0}22%{transform:scale(1.06);opacity:1}38%{transform:scale(1)}78%{opacity:1}100%{transform:scale(1.02);opacity:0}}
+@keyframes v32-shake{0%,100%{transform:translate(0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+body.v32-exploding .v24-full-inner{animation:v32-shake .45s ease}
+body.v30-special .v32-meter,body.v30-special .v32-explosion{display:none!important}
+@media(max-width:420px){.v24-theme-grid{gap:7px!important}.v24-theme-choice{min-height:88px!important;padding:11px 2px 9px!important}.v24-theme-choice .v32-ico{width:46px;height:46px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){.v32-explosion .v32-flash,.v32-explosion .v32-ring,.v32-explosion .v32-slash{animation:none;opacity:0}.v32-explosion .v32-skill-name{animation:none}body.v32-exploding .v24-full-inner{animation:none}.v32-meter-fill{transition:none}}
+</style>
+<script id="soul-v32-js">
+(function(){
+'use strict';
+if(window.__soulV32Ready)return;window.__soulV32Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+var MODES={
+ 'bleach':{name:'Bleach',short:'Bleach',glyph:'⚔',a:'#ff6847',b:'#291719',meter:'Reiatsu · pressão espiritual',skill:'Bankai',scenes:[{n:'Soul Society',sky:['#2b1a33','#120d1d'],orb:'#f8c7b1',shape:0},{n:'Hueco Mundo',sky:['#123332','#0a1514'],orb:'#e8fff8',shape:1},{n:'Karakura',sky:['#3a2415','#17100b'],orb:'#ffd9a0',shape:0}]},
+ 'attack-titan':{name:'Attack on Titan',short:'Titã',glyph:'◆',a:'#e6a45d',b:'#33251c',meter:'Poder de Titã',skill:'Transformação de Titã',scenes:[{n:'Distrito murado',sky:['#38241e','#171210'],orb:'#f3d4a5',shape:0},{n:'Muralha ao entardecer',sky:['#4a2417','#1c100c'],orb:'#ffb37a',shape:3},{n:'Campo aberto',sky:['#2c3319','#12150c'],orb:'#f7e7b0',shape:1}]},
+ 'naruto':{name:'Naruto',short:'Naruto',glyph:'🍃',a:'#ff9a36',b:'#382316',meter:'Chakra',skill:'Modo Sábio',scenes:[{n:'Vila da Folha',sky:['#3a2410','#1a1108'],orb:'#ffd072',shape:0},{n:'Vale do Fim',sky:['#17303a','#0b171c'],orb:'#cfefff',shape:2},{n:'Monte Myōboku',sky:['#233a17','#101a0b'],orb:'#e6ffb0',shape:1}]},
+ 'black-clover':{name:'Black Clover',short:'Clover',glyph:'♣',a:'#78d184',b:'#17291e',meter:'Mana',skill:'Grimório',scenes:[{n:'Reino Clover',sky:['#17301f','#0c1a10'],orb:'#c9ffd0',shape:0},{n:'Floresta encantada',sky:['#0f2e24','#081a13'],orb:'#a7f4d8',shape:1},{n:'Torre de grimórios',sky:['#241a3d','#120c22'],orb:'#e3d4ff',shape:3}]},
+ 'jujutsu-kaisen':{name:'Jujutsu Kaisen',short:'Jujutsu',glyph:'●',a:'#c79aff',b:'#261933',meter:'Energia Amaldiçoada',skill:'Expansão de Domínio',scenes:[{n:'Colégio Técnico',sky:['#261933','#120c1e'],orb:'#e1c4ff',shape:0},{n:'Shibuya à noite',sky:['#141433','#0a0a1e'],orb:'#b8c6ff',shape:0},{n:'Domínio abstrato',sky:['#330f2e','#1a0817'],orb:'#ffb3ec',shape:4}]},
+ 'demon-slayer':{name:'Demon Slayer',short:'Demon',glyph:'✧',a:'#6dd7c1',b:'#142d2a',meter:'Respiração',skill:'Técnica de Respiração',scenes:[{n:'Cidade Taishō',sky:['#2e1a24','#170d13'],orb:'#ffd3e2',shape:0},{n:'Floresta de glicínias',sky:['#2a1a44','#150c26'],orb:'#e3ccff',shape:1},{n:'Montanha noturna',sky:['#10242e','#081318'],orb:'#c8f4ff',shape:1}]},
+ 'one-piece':{name:'One Piece',short:'One Piece',glyph:'☀',a:'#ffcf4d',b:'#2a1e08',meter:'Haki',skill:'Gear 5',scenes:[{n:'Mar aberto',sky:['#0d3350','#071c2e'],orb:'#fff3c4',shape:2},{n:'Ilha do amanhecer',sky:['#4a2c14','#241407'],orb:'#ffd9a0',shape:1},{n:'Navio ao pôr do sol',sky:['#4d1f2e','#260f18'],orb:'#ffb37a',shape:2}]},
+ 'dragon-ball':{name:'Dragon Ball',short:'Dragon',glyph:'✦',a:'#57b6ff',b:'#0d1b33',meter:'Ki',skill:'Ultra Instinto',scenes:[{n:'Céu sobre as nuvens',sky:['#173a5e','#0a1e33'],orb:'#eaf6ff',shape:4},{n:'Planeta distante',sky:['#241445','#120a26'],orb:'#cdb8ff',shape:4},{n:'Arena celestial',sky:['#3d2c10','#1f1607'],orb:'#ffe9b0',shape:3}]},
+ 'chainsaw-man':{name:'Chainsaw Man',short:'Chainsaw',glyph:'⚙',a:'#ff7a1a',b:'#2b1408',meter:'Energia do motor',skill:'Motosserra',scenes:[{n:'Cidade neon',sky:['#2e1030','#170818'],orb:'#ffb3ec',shape:0},{n:'Beco chuvoso',sky:['#14262e','#0a1418'],orb:'#bfe9ff',shape:0},{n:'Oficina abandonada',sky:['#33200f','#1a1007'],orb:'#ffcf9a',shape:3}]},
+ 'solo-leveling':{name:'Solo Leveling',short:'Solo',glyph:'♞',a:'#a855f7',b:'#150a2e',meter:'Energia das sombras',skill:'Exército das Sombras',scenes:[{n:'Portal sombrio',sky:['#240f45','#100722'],orb:'#d8b4fe',shape:4},{n:'Masmorra azul',sky:['#0f2440','#081426'],orb:'#a8d4ff',shape:1},{n:'Trono das sombras',sky:['#1c0b33','#0d0518'],orb:'#e9d5ff',shape:3}]}
+};
+var ENV_IDS=['soul-society','hueco-mundo','karakura'];
+function special(){return document.body.classList.contains('v30-special')||document.body.dataset.soulRomantic==='true'}
+function themeId(){var id=document.body.dataset.soulTheme;return MODES[id]?id:'bleach'}
+function mode(){return MODES[themeId()]}
+function readScenes(){try{return JSON.parse(localStorage.getItem('soulSoundV32Scenes')||'{}')}catch(e){return{}}}
+function sceneIndex(){
+ var saved=readScenes()[themeId()];
+ if(saved===0||saved===1||saved===2)return saved;
+ var i=ENV_IDS.indexOf(document.body.dataset.environment);return i<0?0:i;
+}
+function sceneSvg(m,sc){
+ var sil='';
+ if(sc.shape===0)sil='<path d="M0 520V360h90v-70h70v90h80V300h90v110h80V330h90v80h80V290h90v120h80V350h110v170z" fill="#0a0812" opacity=".88"/>';
+ else if(sc.shape===1)sil='<path d="M0 520L180 330l120 110 150-190 170 200 130-120 210 190z" fill="#0a0812" opacity=".88"/>';
+ else if(sc.shape===2)sil='<path d="M0 430Q120 390 240 430T480 430T720 430T960 430V520H0z" fill="#0a1220" opacity=".9"/><path d="M0 465Q120 430 240 465T480 465T720 465T960 465" fill="none" stroke="'+m.a+'" stroke-width="5" opacity=".55"/>';
+ else if(sc.shape===3)sil='<path d="M0 520V400h960v120zM90 400V300h60v100M430 400V270h100v130M800 400V300h60v100" fill="#0a0812" opacity=".88"/>';
+ else sil='<circle cx="480" cy="300" r="150" fill="none" stroke="'+m.a+'" stroke-width="4" opacity=".6"/><circle cx="480" cy="300" r="105" fill="none" stroke="#ffffff" stroke-width="2" opacity=".4"/><path d="M0 520L300 410l180 60 180-60 300 110z" fill="#0a0812" opacity=".88"/>';
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+sc.sky[0]+'"/><stop offset="1" stop-color="'+sc.sky[1]+'"/></linearGradient><radialGradient id="g"><stop stop-color="'+m.a+'" stop-opacity=".55"/><stop offset="1" stop-color="'+m.a+'" stop-opacity="0"/></radialGradient></defs><rect width="960" height="520" fill="url(#s)"/><ellipse cx="730" cy="130" rx="260" ry="190" fill="url(#g)"/><circle cx="730" cy="130" r="52" fill="'+sc.orb+'" opacity=".9"/><circle cx="730" cy="130" r="68" fill="none" stroke="'+m.a+'" stroke-width="3" opacity=".6"/>'+sil+'<path d="M0 500Q240 472 480 500T960 500" fill="none" stroke="'+m.a+'" stroke-width="4" opacity=".5"/></svg>';
+ return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+}
+function applyScene(){
+ if(special()){document.body.style.removeProperty('--player-scene-art');document.body.style.removeProperty('background');return}
+ var m=mode(),idx=sceneIndex(),sc=m.scenes[idx];
+ document.body.dataset.v32Scene=String(idx);
+ document.body.style.setProperty('--player-scene-art',sceneSvg(m,sc));
+ document.body.style.setProperty('background','radial-gradient(900px 520px at 85% -10%,'+m.a+'40,transparent 60%),radial-gradient(700px 460px at -10% 30%,'+sc.sky[0]+'cc,transparent 55%),linear-gradient(180deg,'+sc.sky[0]+','+sc.sky[1]+' 70%)','important');
+ document.querySelectorAll('.environment-button').forEach(function(b,i){if(m.scenes[i])b.textContent=m.scenes[i].n});
+ var st=$('environment-status');if(st)st.textContent='Cenário: '+sc.n+' · '+m.name+'.';
+ var head=$('environment-heading');if(head)head.textContent='Cenário · '+m.name;
+}
+function setScene(idx){
+ var map=readScenes();map[themeId()]=idx;
+ try{localStorage.setItem('soulSoundV32Scenes',JSON.stringify(map))}catch(e){}
+ applyScene();
+}
+/* grade de ícones no reprodutor */
+function buildIconGrid(){
+ var grid=document.querySelector('.v24-theme-grid');if(!grid)return;
+ Object.keys(MODES).forEach(function(id){
+  if(!grid.querySelector('[data-v24-theme="'+id+'"]')){
+   var b=el('button','v24-theme-choice');b.type='button';b.dataset.v24Theme=id;b.setAttribute('aria-pressed','false');
+   b.addEventListener('click',function(){
+    var real=document.querySelector('[data-theme-choice="'+id+'"]');
+    if(real)real.click();else{document.body.dataset.soulTheme=id;try{localStorage.setItem('soulSoundAnimeThemeV1',id)}catch(e){}}
+    setTimeout(syncAll,30);
+   });
+   grid.appendChild(b);
+  }
+ });
+ grid.querySelectorAll('[data-v24-theme]').forEach(function(b){
+  var m=MODES[b.dataset.v24Theme];if(!m||b.dataset.v32Icon)return;b.dataset.v32Icon='1';
+  b.style.setProperty('--v32-a',m.a);b.style.setProperty('--v32-b',m.b);
+  b.setAttribute('aria-label','Modo '+m.name);
+  b.replaceChildren();
+  var ico=el('span','v32-ico',m.glyph);ico.setAttribute('aria-hidden','true');
+  b.append(ico,el('span','v32-name',m.short));
+ });
+}
+/* medidor de energia no reprodutor */
+var meterFill=null,meterLabel=null,meterValue=null,level=8;
+function buildMeter(){
+ var row=document.querySelector('.v24-title-row');if(!row||$('v32-meter'))return;
+ var box=el('div','v32-meter');box.id='v32-meter';
+ var head=el('div','v32-meter-head');
+ meterLabel=el('span','v32-meter-label','');meterValue=el('span','v32-meter-value','');
+ head.append(meterLabel,meterValue);
+ var track=el('div','v32-meter-track');track.setAttribute('role','meter');track.setAttribute('aria-label','Medidor de energia do modo');
+ meterFill=el('div','v32-meter-fill');track.appendChild(meterFill);
+ box.append(head,track);row.insertAdjacentElement('afterend',box);
+}
+function tickMeter(){
+ if(!$('v32-meter'))buildMeter();
+ if(!meterFill)return;
+ var audio=$('audio'),playing=!!(audio&&!audio.paused&&!audio.ended);
+ var skillOn=document.body.classList.contains('bankai-on');
+ var target=playing?(skillOn?88:68)+Math.sin(Date.now()/420)*14+Math.sin(Date.now()/137)*6:8;
+ level+=(target-level)*.18;
+ var pct=Math.max(4,Math.min(100,Math.round(level)));
+ meterFill.style.width=pct+'%';
+ meterLabel.textContent=mode().glyph+' '+mode().meter;
+ meterValue.textContent=playing?pct+'%':'parado';
+}
+/* explosão da habilidade (Bankai e equivalentes) */
+function explode(){
+ if(special())return;
+ var m=mode();
+ var old=document.querySelector('.v32-explosion');if(old)old.remove();
+ var box=el('div','v32-explosion');box.setAttribute('aria-hidden','true');
+ box.style.setProperty('--v32-a',m.a);
+ box.append(el('div','v32-flash'),el('div','v32-ring'),el('div','v32-ring r2'),el('div','v32-ring r3'),el('div','v32-slash'));
+ var name=el('div','v32-skill-name',m.skill);
+ name.appendChild(el('small',null,m.meter));
+ box.appendChild(name);document.body.appendChild(box);
+ document.body.classList.add('v32-exploding');
+ if(window.__soulV25Particles&&window.__soulV25Particles.burst){try{window.__soulV25Particles.burst()}catch(e){}}
+ setTimeout(function(){box.remove();document.body.classList.remove('v32-exploding')},1450);
+}
+function syncSkill(){
+ var on=document.body.classList.contains('bankai-on')&&!special();
+ document.body.classList.toggle('v32-skill-on',on);
+ var btn=$('v24-skill-btn');
+ if(btn)btn.textContent=(on?'✦ ':'')+mode().skill+(on?' ligado':'');
+}
+function syncAll(){buildIconGrid();buildMeter();applyScene();syncSkill();tickMeter()}
+/* cenário: tocar muda o fundo de verdade */
+document.addEventListener('click',function(ev){
+ var t=ev.target.closest&&ev.target.closest('.environment-button,[data-v24-env]');
+ if(t&&!special()){
+  var id=t.dataset.environment||t.dataset.v24Env;
+  var idx=ENV_IDS.indexOf(id);if(idx<0)idx=0;
+  setTimeout(function(){setScene(idx)},40);
+ }
+ var th=ev.target.closest&&ev.target.closest('[data-theme-choice],[data-v24-theme]');
+ if(th)setTimeout(syncAll,60);
+ var bk=ev.target.closest&&ev.target.closest('#bankai,#v24-skill-btn');
+ if(bk)setTimeout(function(){
+  syncSkill();
+  if(document.body.classList.contains('bankai-on'))explode();
+ },60);
+},true);
+new MutationObserver(function(){syncAll()}).observe(document.body,{attributes:true,attributeFilter:['data-soul-theme','data-environment','class']});
+syncAll();
+setInterval(function(){buildIconGrid();buildMeter();tickMeter()},700);
+window.__soulV32={version:32,modes:Object.keys(MODES),mode:mode,sceneIndex:sceneIndex,setScene:setScene,explode:explode,sync:syncAll};
 })();
 </script>
 
