@@ -495,7 +495,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v27</p>
+    <p class="soul-update-help-version">Versão do app: v28</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2171,12 +2171,27 @@ function reduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce
 
 /* ============ Perfil (foto + nome, salvo no aparelho) ============ */
 var PROFILE_KEY='soulSoundProfileV1';
-function profile(){var p=lsGet(PROFILE_KEY,{});return{name:String(p.name||'').slice(0,40),photo:String(p.photo||'').slice(0,400000)}}
+var AVATAR_PRESETS=[
+ {id:'soul',label:'Soul violeta',symbol:'✦',bg:'linear-gradient(135deg,#7c3aed,#db2777)'},
+ {id:'nota',label:'Nota rosa',symbol:'♪',bg:'linear-gradient(135deg,#db2777,#f59e0b)'},
+ {id:'lua',label:'Lua ciano',symbol:'☾',bg:'linear-gradient(135deg,#0ea5b7,#2563eb)'},
+ {id:'bleach',label:'Bleach',symbol:'⚔',bg:'linear-gradient(135deg,#111827,#dc2626)'},
+ {id:'naruto',label:'Naruto',symbol:'🍃',bg:'linear-gradient(135deg,#f97316,#eab308)'},
+ {id:'jujutsu',label:'Jujutsu',symbol:'●',bg:'linear-gradient(135deg,#4c1d95,#7c3aed)'},
+ {id:'slayer',label:'Demon Slayer',symbol:'✧',bg:'linear-gradient(135deg,#0f766e,#14b8a6)'},
+ {id:'titan',label:'Attack on Titan',symbol:'◆',bg:'linear-gradient(135deg,#92400e,#f59e0b)'},
+ {id:'clover',label:'Black Clover',symbol:'♣',bg:'linear-gradient(135deg,#14532d,#22c55e)'},
+ {id:'estrela',label:'Estrela',symbol:'★',bg:'linear-gradient(135deg,#312e81,#db2777)'}
+];
+function avatarPreset(id){for(var i=0;i<AVATAR_PRESETS.length;i++)if(AVATAR_PRESETS[i].id===id)return AVATAR_PRESETS[i];return null}
+function profile(){var p=lsGet(PROFILE_KEY,{});return{name:String(p.name||'').slice(0,40),photo:String(p.photo||'').slice(0,400000),avatar:String(p.avatar||'').slice(0,30)}}
 function saveProfile(p){lsSet(PROFILE_KEY,p);paintProfile()}
 function avatarNode(cls){
  var p=profile(),box=el('span',cls);
  if(p.photo){var img=document.createElement('img');img.src=p.photo;img.alt='';box.appendChild(img)}
- else box.textContent=(p.name||'♪').trim().charAt(0).toUpperCase()||'♪';
+ else{var preset=avatarPreset(p.avatar);
+  if(preset){box.style.background=preset.bg;box.textContent=preset.symbol}
+  else box.textContent=(p.name||'♪').trim().charAt(0).toUpperCase()||'♪'}
  return box;
 }
 var profilePainters=[];
@@ -2631,15 +2646,48 @@ function renderSettings(){
  var head=el('div','v26-profile-head');
  var photoSlot=el('span');photoSlot.appendChild(avatarNode('v26-profile-photo'));
  var headBtns=el('div','v26-actions');headBtns.style.marginTop='0';
- var file=document.createElement('input');file.type='file';file.accept='image/*';file.id='v26-photo-input';file.hidden=true;
+ var file=document.createElement('input');file.type='file';file.accept='image/*';file.id='v26-photo-input';file.className='v28-file-input';
  file.setAttribute('aria-label','Importar imagem do perfil');
- var importBtn=btn('v26-btn primary','Trocar foto / Importar imagem');importBtn.id='v26-photo-btn';
- importBtn.addEventListener('click',function(){file.click()});
- var removeBtn=btn('v26-btn danger','Remover foto');removeBtn.id='v26-photo-remove';removeBtn.disabled=!p.photo;
- removeBtn.addEventListener('click',function(){var pr=profile();pr.photo='';saveProfile(pr);renderSettings()});
- headBtns.append(importBtn,removeBtn,file);
+ var importLabel=el('label','v26-btn primary v28-photo-label','📷 Trocar foto da galeria');importLabel.id='v26-photo-btn';importLabel.htmlFor='v26-photo-input';
+ var removeBtn=btn('v26-btn danger','Remover foto');removeBtn.id='v26-photo-remove';removeBtn.disabled=!p.photo&&!p.avatar;
+ removeBtn.addEventListener('click',function(){var pr=profile();pr.photo='';pr.avatar='';saveProfile(pr);renderSettings();var st=$('v26-profile-status');if(st)st.textContent='Foto removida.'});
+ headBtns.append(importLabel,removeBtn,file);
  head.append(photoSlot,headBtns);card.appendChild(head);
+ card.appendChild(el('p','v26-note','Se a galeria não abrir no app, escolha um avatar pronto abaixo ou cole um link de imagem — funciona do mesmo jeito.'));
  var status=el('p','v26-status');status.id='v26-profile-status';status.setAttribute('aria-live','polite');
+ var presetTitle=el('h3','v28-subtitle','Avatares prontos');card.appendChild(presetTitle);
+ var grid=el('div','v28-avatar-grid');grid.id='v28-avatar-grid';
+ AVATAR_PRESETS.forEach(function(preset){
+  var b=btn('v28-avatar-choice',preset.symbol,'Usar avatar '+preset.label);
+  b.style.background=preset.bg;b.dataset.avatarId=preset.id;b.title=preset.label;
+  if(p.avatar===preset.id&&!p.photo)b.classList.add('selected');
+  b.addEventListener('click',function(){
+   var pr=profile();pr.avatar=preset.id;pr.photo='';saveProfile(pr);renderSettings();
+   var st=$('v26-profile-status');if(st)st.textContent='Foto atualizada ✓';
+  });
+  grid.appendChild(b);
+ });
+ card.appendChild(grid);
+ var linkField=el('label','v26-field','Foto por link de imagem');
+ var linkInput=document.createElement('input');linkInput.id='v28-photo-link';linkInput.type='url';linkInput.inputMode='url';
+ linkInput.placeholder='Cole o link da imagem (https://…)';linkField.appendChild(linkInput);card.appendChild(linkField);
+ var linkActions=el('div','v26-actions');
+ var linkBtn=btn('v26-btn primary','Usar essa imagem');linkBtn.id='v28-photo-link-btn';
+ var linkPreview=el('span','v28-link-preview');linkPreview.id='v28-link-preview';
+ linkBtn.addEventListener('click',function(){
+  var url=linkInput.value.trim();
+  if(!/^https:\/\//i.test(url)){status.textContent='Cole um link de imagem válido, começando com https://';return}
+  status.textContent='Carregando a imagem…';
+  var img=new Image();
+  img.onload=function(){
+   linkPreview.replaceChildren();var prev=document.createElement('img');prev.src=url;prev.alt='Prévia da foto';linkPreview.appendChild(prev);
+   var pr=profile();pr.photo=url;pr.avatar='';saveProfile(pr);renderSettings();
+   var st=$('v26-profile-status');if(st)st.textContent='Foto atualizada ✓';
+  };
+  img.onerror=function(){status.textContent='Não consegui carregar essa imagem. Confira o link e tente outro.'};
+  img.src=url;
+ });
+ linkActions.append(linkBtn,linkPreview);card.appendChild(linkActions);
  file.addEventListener('change',function(){
   var f=file.files&&file.files[0];if(!f)return;
   var url=URL.createObjectURL(f),img=new Image();
@@ -2649,9 +2697,9 @@ function renderSettings(){
     var ctx=canvas.getContext('2d');
     var side=Math.min(img.naturalWidth,img.naturalHeight);
     ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
-    var pr=profile();pr.photo=canvas.toDataURL('image/jpeg',0.85);saveProfile(pr);
-    status.textContent='Foto salva neste aparelho.';
+    var pr=profile();pr.photo=canvas.toDataURL('image/jpeg',0.85);pr.avatar='';saveProfile(pr);
     renderSettings();
+    var st=$('v26-profile-status');if(st)st.textContent='Foto atualizada ✓';
    }catch(e){status.textContent='Não consegui usar essa imagem. Tente outra.'}
    URL.revokeObjectURL(url);
   };
@@ -2696,7 +2744,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v27'));
+ card4.appendChild(el('p','v26-note','Versão do app: v28'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -2721,7 +2769,7 @@ function renderSettings(){
 })();
 
 paintProfile();
-window.__soulV26={version:26,showHome:showHome,showSettings:showSettings,sharePlaylist:sharePlaylist,encodePlaylist:encodePlaylist,decodePlaylist:decodePlaylist,importSharedFromHash:importSharedFromHash,downloadTrack:downloadTrack,removeDownload:removeDownload,downloads:downloads,totalDownloadSize:totalDownloadSize,partyOn:partyOn,setParty:setParty,profile:profile,saveProfile:saveProfile,greeting:greeting};
+window.__soulV26={version:26,showHome:showHome,showSettings:showSettings,sharePlaylist:sharePlaylist,encodePlaylist:encodePlaylist,decodePlaylist:decodePlaylist,importSharedFromHash:importSharedFromHash,downloadTrack:downloadTrack,removeDownload:removeDownload,downloads:downloads,totalDownloadSize:totalDownloadSize,partyOn:partyOn,setParty:setParty,profile:profile,saveProfile:saveProfile,greeting:greeting,avatarPresets:AVATAR_PRESETS};
 })();
 </script>
 
@@ -2768,6 +2816,67 @@ button:disabled,input:disabled{opacity:.42!important;cursor:not-allowed!importan
  if(t&&window.MutationObserver)new MutationObserver(syncPlayerEmpty).observe(t,{childList:true,characterData:true,subtree:true});
  syncPlayerEmpty();
  window.__soulV27={version:27,syncPlayerEmpty:syncPlayerEmpty};
+})();
+</script>
+<style id="soul-v28-style">
+/* v28: troca de foto que funciona no app (avatares prontos + link + galeria) */
+.v28-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v28-photo-label{display:inline-flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box}
+.v28-subtitle{color:#fff;font-size:16px;margin:18px 0 10px}
+.v28-avatar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.v28-avatar-choice{aspect-ratio:1;border:2px solid transparent;border-radius:50%;color:#fff;font-size:24px;font-weight:800;cursor:pointer;display:grid;place-items:center;min-height:52px}
+.v28-avatar-choice.selected{border-color:#fff;box-shadow:0 0 0 3px #a78bfa}
+.v28-avatar-choice:active{transform:scale(.94)}
+.v28-link-preview{display:inline-grid;place-items:center}
+.v28-link-preview img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+</style>
+<style id="soul-v28-player-style">
+/* v28: tela antiga do Player fora do caminho — reprodutor só ao tocar uma música */
+#player-view{display:none!important}
+.view-nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.view-nav [data-view-target="player"]{display:none!important}
+</style>
+<script id="soul-v28-player-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function currentTrack(){try{return window.soulSoundPlayer&&window.soulSoundPlayer.getCurrentTrack()}catch(e){return null}}
+function killOldPlayer(){
+ var btn=document.querySelector('.view-nav [data-view-target="player"]');
+ if(btn)btn.remove();
+ var view=$('player-view');
+ if(view&&!view.hidden)view.hidden=true;
+}
+function goHome(){
+ if(window.__soulV26&&window.__soulV26.showHome){window.__soulV26.showHome();return}
+ var home=$('v26-home-nav');if(home){home.click();return}
+ try{history.replaceState({soulSoundView:'home'},'','#inicio-soul')}catch(e){}
+}
+function handleOldRoute(){
+ killOldPlayer();
+ if(location.hash!=='#reprodutor-view')return;
+ var shell=$('app-shell');
+ if(shell&&shell.hidden)return; /* ainda no login: trata quando entrar */
+ if(window.__soulV24Player&&window.__soulV24Player.isOpen())return;
+ try{history.replaceState({soulSoundView:'home'},'','#inicio-soul')}catch(e){}
+ if(currentTrack()&&window.__soulV24Player){window.__soulV24Player.open()}
+ else goHome();
+}
+killOldPlayer();
+var view=$('player-view');
+if(view&&window.MutationObserver)new MutationObserver(killOldPlayer).observe(view,{attributes:true,attributeFilter:['hidden']});
+var nav=document.querySelector('.view-nav');
+if(nav&&window.MutationObserver)new MutationObserver(killOldPlayer).observe(nav,{childList:true});
+window.addEventListener('hashchange',handleOldRoute);
+window.addEventListener('popstate',function(){setTimeout(handleOldRoute,0)});
+/* rota antiga aberta direto / após entrar como visitante ou com conta */
+var tries=0;
+var timer=setInterval(function(){
+ tries++;handleOldRoute();
+ var shell=$('app-shell');
+ if(tries>40||(shell&&!shell.hidden&&location.hash!=='#reprodutor-view'))clearInterval(timer);
+},400);
+window.__soulV28={version:28,killOldPlayer:killOldPlayer,handleOldRoute:handleOldRoute};
 })();
 </script>
 </body></html>
