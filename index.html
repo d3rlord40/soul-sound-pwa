@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v30</p>
+    <p class="soul-update-help-version">Versão do app: v31</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2841,7 +2841,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v30'));
+ card4.appendChild(el('p','v26-note','Versão do app: v31'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -3845,6 +3845,241 @@ var label=$('auth-account-email');
 if(label&&window.MutationObserver)new MutationObserver(refresh).observe(label,{childList:true,characterData:true,subtree:true});
 setInterval(refresh,1500);
 window.__soulV30={version:30,isSpecial:isSpecial,createTheme:createTheme,themeFromDescription:themeFromDescription,loveTracks:LOVE,refresh:refresh};
+})();
+</script>
+
+
+<style id="soul-v31-style">
+#install-app-button{display:none!important}
+.v26-gear{display:none!important}
+.v31-apk{margin:18px auto 4px;max-width:560px;border:1px solid rgba(196,181,253,.45);border-radius:20px;padding:20px;background:radial-gradient(ellipse at 90% 0%,rgba(219,39,119,.32),transparent 55%),linear-gradient(140deg,rgba(76,29,149,.65),rgba(23,18,33,.95));color:#f7f3ff;text-align:center}
+.v31-apk h2{margin:0 0 6px;font-size:21px;color:#fff}
+.v31-apk p{margin:0 0 14px;color:#ddd0f7;line-height:1.55}
+.v31-apk-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:13px 24px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 10px 26px rgba(124,58,237,.45)}
+.v31-apk-btn:active{transform:scale(.97)}
+.v31-apk small{display:block;margin-top:12px;color:#c9b8ec;line-height:1.5}
+.v31-apk-settings{margin-top:14px;text-align:left}
+.v31-focus-slot{display:inline-flex;flex:none}
+.v31-focus-slot .v29-icon-btn{width:48px;height:48px}
+.v31-focus-slot .v29-icon-btn svg{width:24px;height:24px}
+.v29-focus-wrap{display:none!important}
+.v31-sheet-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,2,14,.72);padding:14px;box-sizing:border-box}
+.v31-sheet-backdrop[hidden]{display:none!important}
+.v31-sheet{width:100%;max-width:520px;border:1px solid rgba(196,181,253,.5);border-radius:24px;padding:22px;background:radial-gradient(ellipse at 90% 0%,rgba(219,39,119,.3),transparent 55%),linear-gradient(150deg,#2a1650,#150c2a 70%);color:#f7f3ff;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:v31-sheet-in .28s ease both}
+@keyframes v31-sheet-in{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.v31-sheet h2{margin:0 0 6px;font-size:23px;color:#fff}
+.v31-sheet p{margin:0 0 16px;color:#ddd0f7;line-height:1.55}
+.v31-sheet .v29-focus-opts{display:flex;gap:10px;margin:0 0 16px}
+.v31-sheet .v29-focus-opt{flex:1;min-height:52px;font-size:16px}
+.v31-sheet-actions{display:flex;gap:10px}
+.v31-sheet-main{flex:1;min-height:54px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.v31-sheet-close{min-height:54px;padding:0 20px;border:1px solid rgba(196,181,253,.5);border-radius:999px;background:transparent;color:#ece4fb;font:inherit;font-weight:700;cursor:pointer}
+
+.v31-update-banner{position:fixed;left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:10001;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:14px 16px;border:1px solid rgba(196,181,253,.6);border-radius:18px;background:linear-gradient(135deg,rgba(76,29,149,.97),rgba(131,24,67,.97));color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.55);animation:v31-sheet-in .3s ease both}
+.v31-update-banner[hidden]{display:none!important}
+.v31-update-banner strong{display:block;font-size:16px}
+.v31-update-banner small{display:block;color:#e9d5ff;margin-top:2px;line-height:1.4}
+.v31-update-go{margin-left:auto;flex:none;min-height:48px;border:0;border-radius:999px;padding:11px 18px;background:#fff;color:#4c1d95;font:inherit;font-weight:800;cursor:pointer}
+.v31-update-later{flex:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:transparent;color:#fff;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.v31-sheet,.v31-update-banner{animation:none}.v31-apk-btn:active{transform:none}}
+</style>
+<script id="soul-v31-js">
+(function(){
+'use strict';
+if(window.__soulV31Ready)return;window.__soulV31Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+
+/* ===== 1. Site: baixar o APK no lugar do atalho/instalar PWA ===== */
+function isInApp(){
+ var ua=navigator.userAgent||'';
+ if(/; wv\)/i.test(ua)||/SoulSound/i.test(ua))return true;
+ if(location.protocol==='file:'||!location.hostname)return true;
+ try{if(window.matchMedia('(display-mode: standalone)').matches)return true}catch(e){}
+ if(navigator.standalone===true)return true;
+ return false;
+}
+function apkCard(extraCls){
+ var card=el('section','v31-apk '+(extraCls||''));card.id=extraCls?'v31-apk-settings':'v31-apk-download';
+ card.appendChild(el('h2',null,'Leve o Soul Sound com você 📱'));
+ card.appendChild(el('p',null,'Baixe o aplicativo de verdade pro seu celular Android.'));
+ var a=el('a','v31-apk-btn','⬇ Baixar o aplicativo (APK)');
+ a.href='Soul-Sound.apk';a.setAttribute('download','Soul-Sound.apk');
+ a.setAttribute('aria-label','Baixar o aplicativo Soul Sound em APK');
+ card.appendChild(a);
+ card.appendChild(el('small',null,'Depois de baixar, abra o arquivo Soul-Sound.apk e permita instalar quando o celular perguntar.'));
+ return card;
+}
+function placeApk(){
+ var old=$('install-app-button');
+ if(old)old.remove();
+ if(isInApp())return;
+ if(!$('v31-apk-download')){
+  var anchor=document.querySelector('main .note')||document.querySelector('footer');
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(apkCard(''),anchor.nextSibling);
+ }
+ var settings=$('settings-view');
+ if(settings&&!$('v31-apk-settings')){
+  var cards=settings.querySelectorAll('.v26-card'),target=null;
+  cards.forEach(function(c){var h=c.querySelector('h2');if(h&&h.textContent==='App e conta')target=c});
+  if(target)target.appendChild(apkCard('v31-apk-settings'));
+ }
+}
+
+/* ===== 2. Modo foco: só o ícone no topo do Início + folhinha ===== */
+var sheet=null,sheetOpts=null,sheetMain=null,lastFocusEl=null;
+function focusState(){try{return window.__soulV29?window.__soulV29.focusState():{on:false,minutes:25}}catch(e){return{on:false,minutes:25}}}
+function paintSheet(){
+ if(!sheetMain)return;
+ var st=focusState();
+ sheetMain.textContent=st.on?'Sair do foco':'Começar foco de '+st.minutes+' min';
+ var b=$('v29-focus-btn');
+ if(b){b.setAttribute('aria-label','Modo foco pra estudar');b.title='Modo foco pra estudar';b.setAttribute('aria-pressed',String(!!st.on))}
+}
+function ensureSheet(){
+ if(sheet)return sheet;
+ sheet=el('div','v31-sheet-backdrop');sheet.id='v31-focus-sheet';sheet.hidden=true;
+ var panel=el('div','v31-sheet');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','v31-focus-title');
+ var h=el('h2',null,'🎯 Modo foco');h.id='v31-focus-title';
+ panel.appendChild(h);
+ panel.appendChild(el('p',null,'Lo-fi, piano e ambient pra estudar, com timer e pausa no fim. Escolha o tempo:'));
+ sheetOpts=el('div','v29-focus-opts');sheetOpts.id='v31-focus-opts';
+ panel.appendChild(sheetOpts);
+ var actions=el('div','v31-sheet-actions');
+ sheetMain=el('button','v31-sheet-main','Começar foco');sheetMain.type='button';sheetMain.id='v31-focus-main';
+ sheetMain.addEventListener('click',function(){
+  if(!window.__soulV29)return;
+  if(focusState().on){window.__soulV29.stopFocus('Modo foco desligado.');closeSheet()}
+  else{closeSheet();window.__soulV29.startFocus()}
+  setTimeout(paintSheet,60);
+ });
+ var close=el('button','v31-sheet-close','Fechar');close.type='button';close.id='v31-focus-close';
+ close.addEventListener('click',closeSheet);
+ actions.append(sheetMain,close);
+ panel.appendChild(actions);
+ sheet.appendChild(panel);
+ sheet.addEventListener('click',function(e){if(e.target===sheet)closeSheet()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet&&!sheet.hidden)closeSheet()});
+ document.body.appendChild(sheet);
+ return sheet;
+}
+function openSheet(){
+ ensureSheet();adoptChips();paintSheet();
+ lastFocusEl=document.activeElement;
+ sheet.hidden=false;
+ if(sheetMain)sheetMain.focus();
+}
+function closeSheet(){
+ if(!sheet)return;
+ sheet.hidden=true;
+ if(lastFocusEl&&lastFocusEl.focus)lastFocusEl.focus();
+}
+function adoptChips(){
+ ensureSheet();
+ var opts=document.querySelector('#v29-focus-wrap .v29-focus-opts');
+ if(opts&&opts.parentNode!==sheetOpts){
+  while(opts.firstChild){
+   var chip=opts.firstChild;
+   chip.addEventListener('click',function(){setTimeout(paintSheet,30)});
+   sheetOpts.appendChild(chip);
+  }
+ }
+}
+function placeFocusIcon(){
+ var home=$('home-view');if(!home)return;
+ var topbar=home.querySelector('.v26-topbar');if(!topbar)return;
+ var b=$('v29-focus-btn');if(!b)return;
+ adoptChips();
+ var slot=$('v31-focus-slot');
+ if(!slot){
+  slot=el('span','v31-focus-slot');slot.id='v31-focus-slot';
+  slot.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openSheet()},true);
+ }
+ if(b.parentNode!==slot)slot.appendChild(b);
+ if(slot.parentNode!==topbar){
+  var gear=topbar.querySelector('.v26-gear');
+  if(gear)topbar.insertBefore(slot,gear);else topbar.appendChild(slot);
+ }
+ var wrap=$('v29-focus-wrap');
+ if(wrap)wrap.remove();
+ paintSheet();
+}
+function removeGear(){document.querySelectorAll('.v26-gear').forEach(function(g){g.remove()})}
+function refresh(){removeGear();placeApk();placeFocusIcon()}
+refresh();
+var homeEl=$('home-view');
+if(homeEl&&window.MutationObserver)new MutationObserver(function(){refresh()}).observe(homeEl,{childList:true});
+var settingsEl=$('settings-view');
+if(settingsEl&&window.MutationObserver)new MutationObserver(function(){placeApk()}).observe(settingsEl,{childList:true});
+setInterval(refresh,1200);
+
+/* ===== 3. Nova versão sem fechar o app ===== */
+var CURRENT_VERSION=31,updateSeen=0,updateBanner=null,checking=false;
+function showUpdateBanner(version){
+ updateSeen=version;
+ if(!updateBanner){
+  updateBanner=el('div','v31-update-banner');updateBanner.id='v31-update-banner';
+  updateBanner.setAttribute('role','status');
+  var tx=el('div');
+  tx.appendChild(el('strong',null,'Nova versão chegou ✨'));
+  var sub=el('small',null,'Toque pra atualizar, sem fechar o app.');sub.id='v31-update-sub';
+  tx.appendChild(sub);
+  var go=el('button','v31-update-go','Atualizar');go.type='button';go.id='v31-update-go';
+  go.addEventListener('click',applyUpdate);
+  var later=el('button','v31-update-later','✕');later.type='button';later.id='v31-update-later';
+  later.setAttribute('aria-label','Atualizar depois');
+  later.addEventListener('click',function(){updateBanner.hidden=true});
+  updateBanner.append(tx,go,later);
+  document.body.appendChild(updateBanner);
+ }
+ var audio=$('audio');
+ var sub2=$('v31-update-sub');
+ if(sub2)sub2.textContent=(audio&&!audio.paused)
+  ?'Sua música vai pausar pra atualizar pra v'+version+'.'
+  :'Toque pra atualizar pra v'+version+', sem fechar o app.';
+ updateBanner.hidden=false;
+}
+async function applyUpdate(){
+ var audio=$('audio');
+ if(audio&&!audio.paused){
+  var sub=$('v31-update-sub');
+  if(sub&&sub.dataset.warned!=='1'){
+   sub.dataset.warned='1';
+   sub.textContent='A música vai pausar. Toque em Atualizar de novo pra confirmar.';
+   return;
+  }
+  try{audio.pause()}catch(e){}
+ }
+ var go=$('v31-update-go');if(go){go.disabled=true;go.textContent='Atualizando…'}
+ try{
+  if('serviceWorker' in navigator){
+   var regs=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(regs.map(function(r){return r.update().catch(function(){})}));
+  }
+  if(window.caches){
+   var keys=await caches.keys();
+   await Promise.all(keys.filter(function(k){return k.indexOf('soul-sound-static-')===0}).map(function(k){return caches.delete(k)}));
+  }
+ }catch(e){}
+ try{location.reload()}catch(e){}
+}
+async function checkUpdate(){
+ if(checking||document.hidden)return;
+ checking=true;
+ try{
+  var url='https://d3rlord40.github.io/soul-sound-pwa/index.html?check='+Date.now();
+  var resp=await fetch(url,{cache:'no-store'});
+  if(!resp.ok)return;
+  var text=await resp.text();
+  var m=text.match(/Versão do app: v(\d+)/);
+  if(m&&Number(m[1])>CURRENT_VERSION)showUpdateBanner(Number(m[1]));
+ }catch(e){}finally{checking=false}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
+window.addEventListener('focus',checkUpdate);
+setInterval(checkUpdate,3*60*1000);
+setTimeout(checkUpdate,8000);
+window.__soulV31={version:31,isInApp:isInApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
 })();
 </script>
 
