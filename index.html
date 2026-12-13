@@ -265,7 +265,7 @@ function updateVisual(){if(visualFrame!==null){cancelAnimationFrame(visualFrame)
 function replaceAudioElement(){const old=audio;old.pause();const replacement=document.createElement('audio');replacement.id='audio';replacement.preload='metadata';replacement.volume=Number($('volume').value);old.replaceWith(replacement);audio=replacement;bindAudioEvents()}
 function updateMediaSession(track){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;const art=track&&(track.artwork||track.cover_art||track.coverArt)||{};const pick=u=>(typeof u==='string'&&/^https:\/\//i.test(u))?u:null;const src=pick(art['1000x1000'])||pick(art['480x480'])||pick(art['150x150'])||pick(track&&(track.artwork_url||track.cover_url||track.image_url));navigator.mediaSession.metadata=new MediaMetadata({title:(track&&track.title)||'Soul Sound',artist:(track&&track.creator)||'Soul Sound',album:'Soul Sound',artwork:src?[{src,sizes:'512x512'}]:[]});const set=(action,fn)=>{try{navigator.mediaSession.setActionHandler(action,fn)}catch(e){}};set('play',()=>{if(audio.paused)playButton.click()});set('pause',()=>audio.pause());set('previoustrack',()=>{const b=$('prev');if(b&&!b.disabled)b.click()});set('nexttrack',()=>{const b=$('next');if(b&&!b.disabled)b.click()})}catch(e){}}
 function syncMediaSessionState(){try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=audio.paused?'paused':'playing'}catch(e){}}
-function playAudius(index){const request=++playSerial,track=audiusTracks[index];if(!track||failedAudiusTracks.has(String(track.id||track.url))||!safeAudioUrl(track.url)){status.textContent='Essa música não está disponível. Escolha outra.';return}audiusIndex=index;directFallbackTried=false;playPending=true;analysisForCurrentAudio=false;prepareAudioContext();audio.pause();audio.removeAttribute('src');audio.removeAttribute('crossorigin');audio.crossOrigin='anonymous';audio.src=track.url;audio.load();playbackMode='cors';$('track-title').textContent=track.title||'Áudio Audius';$('track-subtitle').textContent=(track.creator||'Autoria não informada')+' · '+(track.source||track.provider||'Audius');updateMediaSession(track);creditTrack(track);$('elapsed').textContent='0:00';$('duration').textContent=Number.isFinite(durationSeconds(track.duration))?stamp(durationSeconds(track.duration)):'—';seek.value=0;updateControls();status.textContent='Carregando a música…';const attempt=audio.play();if(attempt&&typeof attempt.then==='function')attempt.then(()=>{if(request!==playSerial)return;playPending=false;const canAnalyze=connectAnalyserToCurrentAudio();if(canAnalyze){status.textContent='Tocando agora.';playbackMode='cors'}else{status.textContent='Tocando agora.';playbackMode='direct'}updateVisual()}).catch(()=>{if(request!==playSerial)return;playPending=false;fallbackDirect(track,request)})}
+async function playAudius(index){const request=++playSerial,track=audiusTracks[index];if(!track||failedAudiusTracks.has(String(track.id||track.url))||!safeAudioUrl(track.url)){status.textContent='Essa música não está disponível. Escolha outra.';return}audiusIndex=index;directFallbackTried=false;playPending=true;analysisForCurrentAudio=false;prepareAudioContext();let playSrc=track.url;try{const off=window.__soulV26&&window.__soulV26.offlineUrl?await window.__soulV26.offlineUrl(track.url):null;if(request!==playSerial)return;if(off)playSrc=off}catch{}audio.pause();audio.removeAttribute('src');audio.removeAttribute('crossorigin');if(playSrc===track.url)audio.crossOrigin='anonymous';audio.src=playSrc;audio.load();playbackMode='cors';$('track-title').textContent=track.title||'Áudio Audius';$('track-subtitle').textContent=(track.creator||'Autoria não informada')+' · '+(track.source||track.provider||'Audius');updateMediaSession(track);creditTrack(track);$('elapsed').textContent='0:00';$('duration').textContent=Number.isFinite(durationSeconds(track.duration))?stamp(durationSeconds(track.duration)):'—';seek.value=0;updateControls();status.textContent='Carregando a música…';const attempt=audio.play();if(attempt&&typeof attempt.then==='function')attempt.then(()=>{if(request!==playSerial)return;playPending=false;const canAnalyze=connectAnalyserToCurrentAudio();if(canAnalyze){status.textContent='Tocando agora.';playbackMode='cors'}else{status.textContent='Tocando agora.';playbackMode='direct'}updateVisual()}).catch(()=>{if(request!==playSerial)return;playPending=false;fallbackDirect(track,request)})}
 function skipUnavailable(track){if(track?.id)failedAudiusTracks.add(String(track.id));for(let step=1;step<=audiusTracks.length;step++){const next=(Math.max(audiusIndex,0)+step)%audiusTracks.length;if(!failedAudiusTracks.has(String(audiusTracks[next]?.id||audiusTracks[next]?.url)))return playAudius(next)}status.textContent='Esta faixa não está disponível para reprodução. Tente outra faixa ou faça uma nova busca.';playbackMode='failed';visualLabel.textContent='Faixa indisponível'}
 function fallbackDirect(track,request){if(request!==playSerial||directFallbackTried)return;directFallbackTried=true;status.textContent='Carregando a música…';if(audioSourceNodes.has(audio))replaceAudioElement();audio.removeAttribute('crossorigin');audio.pause();audio.removeAttribute('src');audio.src=track.url;audio.load();playbackMode='direct';playPending=true;const attempt=audio.play();if(attempt&&typeof attempt.then==='function')attempt.then(()=>{if(request!==playSerial)return;playPending=false;analysisForCurrentAudio=false;status.textContent='Tocando agora.';updateVisual()}).catch(()=>{if(request!==playSerial)return;playPending=false;playbackMode='failed';status.textContent='Faixa indisponível no stream do Audius. Pulando para outra…';visualLabel.textContent='Faixa indisponível';skipUnavailable(track);updateVisual()})}
 function bindAudioEvents(){audio.addEventListener('play',()=>{player.classList.add('playing');playButton.textContent='❚❚';playButton.setAttribute('aria-label','Pausar');$('state-label').textContent='Tocando agora';status.textContent='Tocando agora.';syncMediaSessionState();updateVisual();refreshParticles()});audio.addEventListener('pause',()=>{player.classList.remove('playing');playButton.textContent='▶';playButton.setAttribute('aria-label','Reproduzir');$('state-label').textContent='Em pausa';if(audiusIndex>=0)status.textContent='Pausado.';syncMediaSessionState();stopVisual();stopParticles();if(!playPending&&audioContext?.state==='running')audioContext.suspend().catch(()=>{})});audio.addEventListener('ended',()=>{if(window.__soulRepeat==='one'&&audiusIndex>=0){playAudius(audiusIndex);return}if(window.__soulShuffle&&audiusTracks.length>1){let n=audiusIndex;while(n===audiusIndex)n=Math.floor(Math.random()*audiusTracks.length);playAudius(n);return}if(audiusIndex>=0&&audiusIndex+1<audiusTracks.length)playAudius(audiusIndex+1);else if(window.__soulRepeat==='all'&&audiusTracks.length)playAudius(0)});audio.addEventListener('loadedmetadata',()=>{$('duration').textContent=stamp(audio.duration)});audio.addEventListener('timeupdate',()=>{$('elapsed').textContent=stamp(audio.currentTime);seek.value=Number.isFinite(audio.duration)&&audio.duration?audio.currentTime/audio.duration*100:0});audio.addEventListener('error',()=>{if(audiusIndex<0||playPending)return;const track=audiusTracks[audiusIndex];if(playbackMode==='cors'&&!directFallbackTried)fallbackDirect(track,playSerial);else if(playbackMode==='direct'){status.textContent='Faixa indisponível no stream do Audius. Pulando para outra…';playbackMode='failed';visualLabel.textContent='Faixa indisponível';skipUnavailable(track)}})}
@@ -303,9 +303,9 @@ const FAVORITE_EMAIL_SHA256='';
   const headers={'apikey':config.anonKey,'Accept':'application/json'};if(body!==null)headers['Content-Type']='application/json';if(accessToken)headers.Authorization='Bearer '+accessToken;
   const ms=authTimeoutMs();let controller=null;try{controller=new AbortController()}catch{}
   let timer=null;
-  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{controller&&controller.abort()}catch{}reject(Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.'))},ms)});
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{controller&&controller.abort()}catch{}reject(Object.assign(Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.'),{soulNetwork:true}))},ms)});
   const work=(async()=>{
-   let response;try{response=await fetch(apiBase()+path,{method,headers,body:body===null?undefined:JSON.stringify(body),mode:'cors',credentials:'omit',cache:'no-store',signal:controller?controller.signal:undefined})}catch(error){if(error&&error.name==='AbortError')throw Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.');throw Error('Não foi possível conectar. Verifique sua internet e tente de novo.')}
+   let response;try{response=await fetch(apiBase()+path,{method,headers,body:body===null?undefined:JSON.stringify(body),mode:'cors',credentials:'omit',cache:'no-store',signal:controller?controller.signal:undefined})}catch(error){if(error&&error.name==='AbortError')throw Object.assign(Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.'),{soulNetwork:true});throw Object.assign(Error('Não foi possível conectar. Verifique sua internet e tente de novo.'),{soulNetwork:true})}
    let data=null;try{data=await response.json()}catch{}
    if(!response.ok)throw Error(formatError(data,response.status));return data||{};
   })();
@@ -489,14 +489,48 @@ function activateExclusivePlaylist(user) {
 function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==='string'&&typeof user.email==='string'&&(user.email_confirmed_at||user.confirmed_at)&&(!expectedEmail||user.email.toLowerCase()===expectedEmail.toLowerCase()))}
  function tokenExpiry(session){const v=Number(session.expires_at);if(Number.isFinite(v)&&v>0)return v*1000;const sec=Number(session.expires_in);return Date.now()+(Number.isFinite(sec)&&sec>0?sec:3600)*1000}
  function sessionKey(user){return SESSION_PREFIX+encodeURIComponent(user.id)}
- function saveSession(session,user,expectedEmail=''){const hadExclusiveClient=!!exclusiveClient;if(!session?.access_token||!session?.refresh_token||!isVerified(user,expectedEmail))throw Error('Não foi possível confirmar sua conta. Tente entrar de novo.');const s=local(),record={access_token:session.access_token,refresh_token:session.refresh_token,expires_at:tokenExpiry(session),userId:user.id,email:user.email};s.setItem(sessionKey(user),JSON.stringify(record));s.setItem(SESSION_POINTER,user.id);currentSession=record;currentUser={id:user.id,email:user.email};scheduleRefresh();if(hadExclusiveClient){exclusiveAuthChanged('TOKEN_REFRESHED');activateExclusivePlaylist(user)}}
+ function saveSession(session,user,expectedEmail=''){const hadExclusiveClient=!!exclusiveClient;if(!session?.access_token||!session?.refresh_token||!isVerified(user,expectedEmail))throw Error('Não foi possível confirmar sua conta. Tente entrar de novo.');const s=local(),record={access_token:session.access_token,refresh_token:session.refresh_token,expires_at:tokenExpiry(session),userId:user.id,email:user.email};s.setItem(sessionKey(user),JSON.stringify(record));s.setItem(SESSION_POINTER,user.id);currentSession=record;currentUser={id:user.id,email:user.email};setOfflineLocal(false);scheduleRefresh();if(hadExclusiveClient){exclusiveAuthChanged('TOKEN_REFRESHED');activateExclusivePlaylist(user)}}
  function storedSession(){const s=local(),id=s.getItem(SESSION_POINTER);if(!id)return null;const raw=s.getItem(SESSION_PREFIX+encodeURIComponent(id));if(!raw){s.removeItem(SESSION_POINTER);return null}try{const r=JSON.parse(raw);if(r.userId!==id||!r.refresh_token||!r.access_token||!Number.isFinite(r.expires_at))throw Error();return r}catch{s.removeItem(SESSION_PREFIX+encodeURIComponent(id));s.removeItem(SESSION_POINTER);return null}}
  function clearCurrentSession(){deactivateExclusivePlaylist();try{const a=document.getElementById('audio');if(a){a.pause();a.removeAttribute('src');a.load()}}catch{}authGeneration++;favoriteUser=false;try{const s=local(),activeId=currentUser?.id||currentSession?.userId||'',storedId=s.getItem(SESSION_POINTER),removeId=activeId||storedId;if(removeId)s.removeItem(SESSION_PREFIX+encodeURIComponent(removeId));if(!activeId||storedId===activeId)s.removeItem(SESSION_POINTER)}catch{}clearTimeout(refreshTimer);refreshTimer=null;currentSession=null;currentUser=null}
  function refreshStillCurrent(saved,generation){if(generation!==authGeneration)return false;try{return local().getItem(SESSION_POINTER)===saved.userId}catch{return false}}
  async function refreshSession(saved){const generation=authGeneration;if(refreshPromise?.generation===generation&&refreshPromise.userId===saved.userId)return refreshPromise.promise;const promise=(async()=>{if(!refreshStillCurrent(saved,generation))return null;const data=await request('/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:saved.refresh_token}});if(!data.access_token||!data.refresh_token)throw Error('A renovação da sessão não retornou tokens válidos.');if(!refreshStillCurrent(saved,generation))return null;const user=await request('/user',{accessToken:data.access_token});if(user.id!==saved.userId||String(user.email||'').toLowerCase()!==String(saved.email).toLowerCase()||!isVerified(user,saved.email))throw Error('A sessão não pertence a este email confirmado.');if(!refreshStillCurrent(saved,generation))return null;saveSession(data,user,saved.email);return user})();const pending={generation,userId:saved.userId,promise};refreshPromise=pending;try{return await promise}finally{if(refreshPromise===pending)refreshPromise=null}}
- function scheduleRefresh(){clearTimeout(refreshTimer);if(!currentSession)return;const session=currentSession,generation=authGeneration,delay=Math.max(10000,session.expires_at-Date.now()-60000);refreshTimer=setTimeout(()=>{if(currentSession===session)refreshSession(session).catch(()=>{if(generation!==authGeneration||currentSession!==session)return;clearCurrentSession();showLogin('A sessão expirou ou não pôde ser renovada. Entre novamente com a rede disponível.')})},Math.min(delay,2147480000))}
- async function resumeSession(){const generation=authGeneration;let saved=null;try{saved=storedSession();if(!saved)return false;const user=await refreshSession(saved);if(generation!==authGeneration||!user)return false;await showApp(user);return true}catch(error){if(generation===authGeneration){try{const s=local();if(saved&&s.getItem(SESSION_POINTER)===saved.userId)s.removeItem(SESSION_POINTER)}catch{}announce('Não foi possível renovar a sessão. Entre novamente com a rede disponível.')}return false}}
- async function showApp(user){const generation=authGeneration;guestMode=false;try{localStorage.removeItem(GUEST_KEY)}catch{}currentUser=user;favoriteUser=false;await setupFavoritesForUser(user);if(generation!==authGeneration||currentUser?.id!==user.id)return;revealApp(user.email||'','Sair');activateExclusivePlaylist(user)}function revealApp(label,actionLabel){window.__soulAuthResolved=true;gate.hidden=true;gate.setAttribute('aria-hidden','true');gate.inert=true;shell.hidden=false;shell.setAttribute('aria-hidden','false');shell.inert=false;var __lbl=document.getElementById('auth-account-email');if(String(label).indexOf('@')>0){__lbl.dataset.email=String(label).trim().toLowerCase();var __pn='';try{__pn=String((JSON.parse(localStorage.getItem('soulSoundProfileV1')||'{}').name)||'').trim()}catch(e){}__lbl.textContent=__pn||'Minha conta'}else{delete __lbl.dataset.email;__lbl.textContent=label}document.getElementById('auth-logout').textContent=actionLabel;document.getElementById('auth-account').hidden=false;history.replaceState({soulSoundView:desiredView,authenticated:!guestMode,guest:guestMode},'',desiredHash);window.dispatchEvent(new PopStateEvent('popstate',{state:{soulSoundView:desiredView}}));try{document.getElementById('inicio').focus({preventScroll:true})}catch{}}function enterAsGuest(){guestMode=true;currentUser=null;favoriteUser=false;document.getElementById('favorites-panel').hidden=true;try{localStorage.setItem(GUEST_KEY,'1')}catch{}revealApp('Visitante','Entrar / criar conta')}
+ let offlineLocal=false;
+ function isNetworkError(error){return !navigator.onLine||Boolean(error&&error.soulNetwork)}
+ function setOfflineLocal(on,expired){offlineLocal=Boolean(on);window.__soulOfflineLocal=offlineLocal;window.__soulSessionExpiredLocal=Boolean(on&&expired);try{document.body.classList.toggle('v40-offline-local',offlineLocal);window.dispatchEvent(new CustomEvent('soul-offline-local',{detail:{on:offlineLocal,expired:Boolean(expired)}}))}catch{}}
+ function handleRefreshError(error,session,generation){
+  if(generation!==authGeneration||currentSession!==session)return;
+  if(isNetworkError(error)||!configured()){
+   /* Sem internet: continua neste aparelho, sem fingir login novo. */
+   setOfflineLocal(true,session.expires_at<=Date.now());
+   clearTimeout(refreshTimer);
+   refreshTimer=setTimeout(()=>{if(currentSession===session&&generation===authGeneration)refreshSession(session).then(()=>setOfflineLocal(false)).catch(err=>handleRefreshError(err,session,generation))},60000);
+   return;
+  }
+  setOfflineLocal(false);clearCurrentSession();
+  showLogin('A sessão expirou ou não pôde ser renovada. Entre novamente com a rede disponível.');
+ }
+ window.addEventListener('online',()=>{if(offlineLocal&&currentSession){const session=currentSession,generation=authGeneration;refreshSession(session).then(user=>{if(user&&generation===authGeneration){setOfflineLocal(false);activateExclusivePlaylist(user)}}).catch(error=>handleRefreshError(error,session,generation))}});
+ function scheduleRefresh(){clearTimeout(refreshTimer);if(!currentSession)return;const session=currentSession,generation=authGeneration,delay=Math.max(10000,session.expires_at-Date.now()-60000);refreshTimer=setTimeout(()=>{if(currentSession===session)refreshSession(session).then(()=>setOfflineLocal(false)).catch(error=>handleRefreshError(error,session,generation))},Math.min(delay,2147480000))}
+ async function resumeSession(){
+  const generation=authGeneration;let saved=null;
+  try{saved=storedSession()}catch{saved=null}
+  if(!saved){if(document.body)document.body.dataset.soulAccountResolution='resolved';return false}
+  /* v40: sessão salva entra direto neste aparelho (também sem internet,
+     mesmo vencida) pra ouvir as baixadas; a renovação vai em segundo plano
+     e só derruba pra tela de login se o servidor recusar com rede. */
+  currentSession=saved;
+  const user={id:saved.userId,email:saved.email};
+  const expired=saved.expires_at<=Date.now();
+  setOfflineLocal(!navigator.onLine||expired,expired);
+  await showApp(user);
+  if(generation!==authGeneration)return true;
+  if(document.body)document.body.dataset.soulAccountResolution='resolved';
+  refreshSession(saved).then(fresh=>{
+   if(generation!==authGeneration||!fresh)return;
+   setOfflineLocal(false);activateExclusivePlaylist(fresh);
+  }).catch(error=>handleRefreshError(error,saved,generation));
+  return true;
+ } async function showApp(user){const generation=authGeneration;guestMode=false;try{localStorage.removeItem(GUEST_KEY)}catch{}currentUser=user;favoriteUser=false;await setupFavoritesForUser(user);if(generation!==authGeneration||currentUser?.id!==user.id)return;revealApp(user.email||'','Sair');if(navigator.onLine&&!offlineLocal)activateExclusivePlaylist(user)}function revealApp(label,actionLabel){window.__soulAuthResolved=true;gate.hidden=true;gate.setAttribute('aria-hidden','true');gate.inert=true;shell.hidden=false;shell.setAttribute('aria-hidden','false');shell.inert=false;var __lbl=document.getElementById('auth-account-email');if(String(label).indexOf('@')>0){__lbl.dataset.email=String(label).trim().toLowerCase();var __pn='';try{__pn=String((JSON.parse(localStorage.getItem('soulSoundProfileV1')||'{}').name)||'').trim()}catch(e){}__lbl.textContent=__pn||'Minha conta'}else{delete __lbl.dataset.email;__lbl.textContent=label}document.getElementById('auth-logout').textContent=actionLabel;document.getElementById('auth-account').hidden=false;history.replaceState({soulSoundView:desiredView,authenticated:!guestMode,guest:guestMode},'',desiredHash);window.dispatchEvent(new PopStateEvent('popstate',{state:{soulSoundView:desiredView}}));try{document.getElementById('inicio').focus({preventScroll:true})}catch{}}function enterAsGuest(){guestMode=true;currentUser=null;favoriteUser=false;document.getElementById('favorites-panel').hidden=true;try{localStorage.setItem(GUEST_KEY,'1')}catch{}revealApp('Visitante','Entrar / criar conta')}
  function setMode(next){
   mode=next;form.reset();announce('');clearFieldErrors();passInput.type='password';confirmInput.type='password';
   const signup=next==='signup',signupVerify=next==='verify',recoveryRequest=next==='recoveryRequest',recoveryOtp=next==='recoveryOtp',recoveryReset=next==='recoveryReset',codeMode=signupVerify||recoveryOtp;
@@ -524,19 +558,19 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
  async function verifyRecovery(email,code,op){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'recovery'}});if(op!==authOp)return;const user=result.user||result.session?.user;if(!result.access_token||!result.refresh_token||!isVerified(user,email))throw Error('O código não confirmou uma recuperação válida. Solicite outro código e tente novamente.');recoverySession={access_token:result.access_token,refresh_token:result.refresh_token,userId:user.id,email:user.email};pendingEmail=email;setMode('recoveryReset');announce('Código confirmado. Agora defina sua nova senha.')}
  async function updateRecoveredPassword(email,password,op){if(!recoverySession||recoverySession.email.toLowerCase()!==email.toLowerCase())throw Error('A verificação expirou. Volte e solicite um novo código.');const updated=await request('/user',{method:'PUT',body:{password},accessToken:recoverySession.access_token});if(op!==authOp)return;if(!updated||updated.id!==recoverySession.userId||String(updated.email||'').toLowerCase()!==email.toLowerCase())throw Error('A senha não foi atualizada para a conta esperada. Entre novamente.');const session={access_token:recoverySession.access_token,refresh_token:recoverySession.refresh_token};recoverySession=null;saveSession(session,updated,email);await showApp(updated)}
 
- form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!configured())return;const op=++authOp;setBusy(true);announce('Conectando… só um instante.');const email=(mode==='verify'||mode==='recoveryOtp'||mode==='recoveryReset'?pendingEmail:emailInput.value.trim()).toLowerCase(),password=passInput.value,confirm=confirmInput.value,code=codeInput.value.trim();try{local();if(!validEmail(email))throw Error('Informe um email válido.');if(mode==='signup'){if(password.length<8||password.length>128)throw Error('A senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await submitSignup(email,password,op)}else if(mode==='verify'||mode==='recoveryOtp'){if(!/^\d{6,8}$/.test(code))throw Error('Digite o código numérico de 6 a 8 dígitos.');if(mode==='verify')await submitVerify(email,code,op);else await verifyRecovery(email,code,op)}else if(mode==='recoveryRequest'){await requestRecovery(email,op)}else if(mode==='recoveryReset'){if(password.length<8||password.length>128)throw Error('A nova senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await updateRecoveredPassword(email,password,op)}else{if(password.length<1||password.length>128)throw Error('Informe sua senha.');await submitLogin(email,password,op)}}catch(error){if(op!==authOp)return;const msg=error.message||'Não foi possível concluir. Tente de novo.';announce(msg,'error');if(/email válido/i.test(msg))showFieldError('email',msg);else if(/senhas não coincidem/i.test(msg))showFieldError('confirm',msg);else if(/senha/i.test(msg))showFieldError('password',msg);else if(/código/i.test(msg))showFieldError('code',msg)}finally{if(op===authOp){passInput.value='';confirmInput.value='';codeInput.value='';setBusy(false);if(gate.hidden)announce('')}}});
+ form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!configured())return;const op=++authOp;setBusy(true);announce('Conectando… só um instante.');const email=(mode==='verify'||mode==='recoveryOtp'||mode==='recoveryReset'?pendingEmail:emailInput.value.trim()).toLowerCase(),password=passInput.value,confirm=confirmInput.value,code=codeInput.value.trim();try{local();if(!validEmail(email))throw Error('Informe um email válido.');if(mode==='signup'){if(password.length<8||password.length>128)throw Error('A senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await submitSignup(email,password,op)}else if(mode==='verify'||mode==='recoveryOtp'){if(!/^\d{6,8}$/.test(code))throw Error('Digite o código numérico de 6 a 8 dígitos.');if(mode==='verify')await submitVerify(email,code,op);else await verifyRecovery(email,code,op)}else if(mode==='recoveryRequest'){await requestRecovery(email,op)}else if(mode==='recoveryReset'){if(password.length<8||password.length>128)throw Error('A nova senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await updateRecoveredPassword(email,password,op)}else{if(password.length<1||password.length>128)throw Error('Informe sua senha.');await submitLogin(email,password,op)}}catch(error){if(op!==authOp)return;const msg=!navigator.onLine?'Sem internet agora. Login novo precisa de internet — mas você pode ouvir suas músicas baixadas como visitante.':(error.message||'Não foi possível concluir. Tente de novo.');announce(msg,'error');if(/email válido/i.test(msg))showFieldError('email',msg);else if(/senhas não coincidem/i.test(msg))showFieldError('confirm',msg);else if(/senha/i.test(msg))showFieldError('password',msg);else if(/código/i.test(msg))showFieldError('code',msg)}finally{if(op===authOp){passInput.value='';confirmInput.value='';codeInput.value='';setBusy(false);if(gate.hidden)announce('')}}});
  switcher.addEventListener('click',()=>{cancelBusy();if(mode==='signup'){pendingEmail='';setMode('login')}else{setMode('signup');history.pushState({authMode:'signup'},'','#criar-conta')}});
  forgot.addEventListener('click',()=>{cancelBusy();pendingEmail=emailInput.value.trim().toLowerCase();setMode('recoveryRequest');emailInput.value=pendingEmail;history.pushState({authMode:'recoveryRequest'},'','#recuperar-senha')});
  back.addEventListener('click',()=>{cancelBusy();recoverySession=null;pendingEmail='';setMode('login');history.replaceState({soulSoundView:desiredView},'',desiredHash)});guestButton.addEventListener('click',()=>{cancelBusy();enterAsGuest()});
  resend.addEventListener('click',async()=>{if(busy||!pendingEmail)return;const op=++authOp;const oldText=resend.textContent;setBusy(true);resend.disabled=true;resend.textContent='Reenviando…';announce('Conectando… só um instante.');try{const type=mode==='recoveryOtp'?'recovery':'signup';await request('/resend',{method:'POST',body:{type,email:pendingEmail}});if(op!==authOp)return;announce('Se a solicitação puder receber um código, enviaremos uma nova mensagem.')}catch(error){if(op===authOp)announce(error.message,'error')}finally{if(op===authOp){resend.textContent=oldText;setBusy(false)}}});
- async function logout(){if(guestMode){showLogin('Você estava ouvindo como visitante. Entre ou crie uma conta para salvar favoritos e playlists.');return}const old=currentSession;clearCurrentSession();try{const a=document.getElementById('audio');if(a){a.pause();a.removeAttribute('src');a.load()}}catch{}showLogin('Sessão encerrada.');if(old?.access_token){try{await request('/logout',{method:'POST',accessToken:old.access_token})}catch{}}}
+ async function logout(){setOfflineLocal(false);if(guestMode){showLogin('Você estava ouvindo como visitante. Entre ou crie uma conta para salvar favoritos e playlists.');return}const old=currentSession;clearCurrentSession();try{const a=document.getElementById('audio');if(a){a.pause();a.removeAttribute('src');a.load()}}catch{}showLogin('Sessão encerrada.');if(old?.access_token){try{await request('/logout',{method:'POST',accessToken:old.access_token})}catch{}}}
  document.getElementById('auth-logout').addEventListener('click',logout);
 
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSession&&currentSession.expires_at<Date.now()+120000){const session=currentSession,generation=authGeneration;refreshSession(session).catch(()=>{if(generation!==authGeneration||currentSession!==session)return;clearCurrentSession();showLogin('Não foi possível renovar a sessão. Entre novamente.')})}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentSession&&currentSession.expires_at<Date.now()+120000){const session=currentSession,generation=authGeneration;refreshSession(session).then(()=>setOfflineLocal(false)).catch(error=>handleRefreshError(error,session,generation))}});
  function favoritesKey(user){return FAVORITES_PREFIX+encodeURIComponent(user.id)}
  function readFavorites(user){try{const raw=local().getItem(favoritesKey(user));if(!raw)return [];const value=JSON.parse(raw);return Array.isArray(value)?value.filter(t=>t&&typeof t.url==='string'&&typeof t.title==='string'):[]}catch{return []}}
  function writeFavorites(user,tracks){local().setItem(favoritesKey(user),JSON.stringify(tracks));try{window.__soulFavSync&&window.__soulFavSync(user,tracks)}catch(e){}}
- async function setupFavoritesForUser(user){const panel=document.getElementById('favorites-panel');favoriteUser=false;panel.hidden=true;try{const digest=await Promise.race([crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(user.email||'').toLowerCase())),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),2500))]),hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(currentUser?.id!==user.id)return;favoriteUser=true; /* v21: favoritos para qualquer conta logada */panel.hidden=!favoriteUser;if(favoriteUser){renderFavorites();try{window.__soulFavPull&&window.__soulFavPull(user,readFavorites,writeFavorites,renderFavorites)}catch(e){}}}catch{panel.hidden=true}}
+ async function setupFavoritesForUser(user){const panel=document.getElementById('favorites-panel');favoriteUser=false;panel.hidden=true;try{const digest=await Promise.race([crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(user.email||'').toLowerCase())),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),2500))]),hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(currentUser?.id!==user.id)return;favoriteUser=true; /* v21: favoritos para qualquer conta logada */panel.hidden=!favoriteUser;if(favoriteUser){renderFavorites();try{window.__soulFavPull&&window.__soulFavPull(user,readFavorites,writeFavorites,renderFavorites)}catch(e){}}}catch{if(currentUser?.id===user.id){favoriteUser=true;panel.hidden=false;renderFavorites()}else panel.hidden=true}}
  function safeText(el,text){el.textContent=String(text||'')}
  function removeFavorite(index){if(!currentUser||!favoriteUser)return;const items=readFavorites(currentUser);items.splice(index,1);writeFavorites(currentUser,items);renderFavorites()}
  function addFavorite(track){if(!currentUser||!favoriteUser||!track)return;const items=readFavorites(currentUser);if(items.some(x=>x.url===track.url)){announce('Essa faixa já está em musicas favoritas.');return}items.push({title:String(track.title||'Áudio Audius').slice(0,300),creator:String(track.creator||'').slice(0,300),source:String(track.source||track.provider||'Audius').slice(0,120),url:String(track.url),foreign_landing_url:String(track.foreign_landing_url||''),license:String(track.license||''),license_version:String(track.license_version||''),license_url:String(track.license_url||''),category:String(track.category||''),duration:track.duration||null,filetype:String(track.filetype||'')});writeFavorites(currentUser,items);renderFavorites();announce('Faixa adicionada à playlist musicas favoritas.')}
@@ -547,7 +581,7 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
  window.addEventListener('pageshow',()=>{if(!currentUser&&!guestMode&&!gate.hidden&&mode==='login')showLogin(message.textContent)});
  document.getElementById('auth-config-warning').dataset.configured=String(configured());
  try{local();}catch(error){announce(error.message);submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}
- let savedGuest=false;try{savedGuest=localStorage.getItem(GUEST_KEY)==='1'}catch{}let hasSavedSession=false;try{hasSavedSession=Boolean(localStorage.getItem(SESSION_POINTER))}catch{}if(savedGuest&&!hasSavedSession){enterAsGuest()}else if(!configured()){showLogin()}else{submit.disabled=false;switcher.disabled=false;resumeSession().then(ok=>{if(!ok&&!currentUser&&!guestMode)showLogin(message.textContent)})}
+ let savedGuest=false;try{savedGuest=localStorage.getItem(GUEST_KEY)==='1'}catch{}let hasSavedSession=false;try{hasSavedSession=Boolean(localStorage.getItem(SESSION_POINTER))}catch{}if(savedGuest&&!hasSavedSession){enterAsGuest()}else if(!configured()&&!hasSavedSession){showLogin()}else{submit.disabled=false;switcher.disabled=false;resumeSession().then(ok=>{if(!ok&&!currentUser&&!guestMode)showLogin(message.textContent)})}
 })();
 </script><script src="./assets/anime-themes.js"></script><style id="soul-update-help-style">
 .soul-update-help-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;margin-top:14px;border:1px solid #a78bfa;border-radius:999px;background:transparent;color:#e9d5ff;font:inherit;font-weight:600;cursor:pointer}
@@ -571,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v39</p>
+    <p class="soul-update-help-version">Versão do app: v40</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2519,7 +2553,7 @@ async function downloadTrack(t){
  var blob=await resp.blob();
  var cache=await caches.open(DL_CACHE);
  await cache.put(t.url,new Response(blob,{headers:{'Content-Type':blob.type||'audio/mpeg'}}));
- var d=downloads();d[t.url]={size:blob.size,title:t.title||'Faixa',at:Date.now()};saveDownloads(d);
+ var d=downloads();d[t.url]={size:blob.size,title:t.title||'Faixa',creator:t.creator||'',duration:t.duration||null,genre:t.genre||'',artwork_url:t.artwork_url||(t.artwork&&(t.artwork['480x480']||t.artwork['150x150']))||'',source:t.source||t.provider||'',at:Date.now()};saveDownloads(d);
  return blob.size;
 }
 async function removeDownload(url){
@@ -2549,6 +2583,7 @@ async function offlineUrl(url){
   if(wasPlaying){try{await audio.play()}catch(e){/* autoplay bloqueado: fica pausado na cópia offline */}}
   swapping=false;
  });
+ audio.addEventListener('error',function(){var src=audio.currentSrc||audio.src;if(src&&downloads()[src])audio.dispatchEvent(new Event('loadstart'))});
 })();
 
 /* botões compartilhar/baixar nas playlists (cartão + detalhe) */
@@ -2855,7 +2890,7 @@ function renderSettings(){
  settingsView.appendChild(card2);
 
  var card3=el('section','v26-card');card3.appendChild(el('h2',null,'Downloads offline'));
- var dlStatus=el('p','v26-note','Total baixado neste aparelho: '+fmtSize(totalDownloadSize())+' ('+Object.keys(downloads()).length+' música(s)). Baixe pela playlist, no botão “Baixar pra offline”.');
+ var dlStatus=el('p','v26-note','Total baixado neste aparelho: '+fmtSize(totalDownloadSize())+' ('+Object.keys(downloads()).length+' música(s)). Baixe pelo ⬇ em qualquer música; elas ficam na seção Baixadas e tocam sem internet.');
  dlStatus.id='v26-downloads-status';
  card3.appendChild(dlStatus);
  var clearDl=btn('v26-btn danger','Apagar todos os downloads');clearDl.id='v26-downloads-clear';clearDl.disabled=Object.keys(downloads()).length===0;
@@ -2868,7 +2903,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v39'));
+ card4.appendChild(el('p','v26-note','Versão do app: v40'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -2893,7 +2928,7 @@ function renderSettings(){
 })();
 
 paintProfile();
-window.__soulV26={version:26,showHome:showHome,showSettings:showSettings,sharePlaylist:sharePlaylist,encodePlaylist:encodePlaylist,decodePlaylist:decodePlaylist,importSharedFromHash:importSharedFromHash,downloadTrack:downloadTrack,removeDownload:removeDownload,downloads:downloads,totalDownloadSize:totalDownloadSize,partyOn:partyOn,setParty:setParty,profile:profile,saveProfile:saveProfile,greeting:greeting,avatarPresets:AVATAR_PRESETS};
+window.__soulV26={version:26,showHome:showHome,showSettings:showSettings,sharePlaylist:sharePlaylist,encodePlaylist:encodePlaylist,decodePlaylist:decodePlaylist,importSharedFromHash:importSharedFromHash,downloadTrack:downloadTrack,removeDownload:removeDownload,offlineUrl:offlineUrl,downloads:downloads,totalDownloadSize:totalDownloadSize,partyOn:partyOn,setParty:setParty,profile:profile,saveProfile:saveProfile,greeting:greeting,avatarPresets:AVATAR_PRESETS};
 })();
 </script>
 
@@ -4067,7 +4102,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=39,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=40,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
@@ -4201,7 +4236,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v39. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v40. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4322,7 @@ var MODES={
  'solo-leveling':{name:'Solo Leveling',short:'Solo',glyph:'♞',a:'#a855f7',b:'#150a2e',meter:'Energia das sombras',skill:'Exército das Sombras',scenes:[{n:'Portal sombrio',sky:['#240f45','#100722'],orb:'#d8b4fe',shape:4},{n:'Masmorra azul',sky:['#0f2440','#081426'],orb:'#a8d4ff',shape:1},{n:'Trono das sombras',sky:['#1c0b33','#0d0518'],orb:'#e9d5ff',shape:3}]}
 };
 var ENV_IDS=['soul-society','hueco-mundo','karakura'];
-function special(){return document.body.classList.contains('v30-special')||document.body.dataset.soulRomantic==='true'}
+function special(){return document.body.classList.contains('v30-special')||document.body.classList.contains('v40-no-anime')||document.body.dataset.soulRomantic==='true'}
 function themeId(){var id=document.body.dataset.soulTheme;return MODES[id]?id:'bleach'}
 function mode(){return MODES[themeId()]}
 function readScenes(){try{return JSON.parse(localStorage.getItem('soulSoundV32Scenes')||'{}')}catch(e){return{}}}
@@ -5316,4 +5351,401 @@ tidyHome();
 window.__soulV38={version:38,tidyHome:tidyHome};
 })();
 </script>
+
+<style id="soul-v40-style">
+/* v40: sem anime (normal) + offline + baixar em cada música */
+body.v40-no-anime #v24-mode-btn,body.v40-no-anime #v24-mode-sheet,body.v40-no-anime .anime-theme-panel,
+body.v40-no-anime .spirit-settings,body.v40-no-anime #bankai,body.v40-no-anime .bankai-choice,
+body.v40-no-anime .bankai-card,body.v40-no-anime #reiatsu-panel,body.v40-no-anime #v26-party-row,
+body.v40-no-anime .environment-buttons,body.v40-no-anime .v32-meter,body.v40-no-anime .v32-explosion,
+body.v40-no-anime .v25-particles,body.v40-no-anime .v24-particles,body.v40-no-anime #spirit-particles{display:none!important}
+body.v40-no-anime:not(.v30-special){--anime-accent:#a78bfa;--anime-deep:#241a38;--scene-accent:#c4b5fd;--scene-deep:#1d1530;--v24-accent:#a78bfa;--v24-deep:#241a38;--v24-scene:#c4b5fd;background:radial-gradient(900px 520px at 85% -10%,rgba(167,139,250,.28),transparent 60%),linear-gradient(180deg,#17102a,#0d0a14 70%)!important}
+body.v40-no-anime:not(.v30-special) .v24-full-bg::before{background-image:linear-gradient(180deg,rgba(13,10,20,.25),rgba(13,10,20,.78) 78%),linear-gradient(150deg,#3b2566,#17102a)!important}
+body.v30-special .v40-anime-row{display:none!important}
+.v40-offline-banner{margin:14px 0;padding:14px 16px;border:1px solid #7c5cbf;border-radius:14px;background:linear-gradient(130deg,#2a1f45,#1d1530);color:#f3edff;line-height:1.55;font-size:14.5px}
+.v40-offline-banner[hidden]{display:none!important}
+.v40-dl-btn{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #6d5a9e;background:#241a38;color:#e9d5ff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}
+.v40-dl-btn:hover{border-color:#a78bfa}
+.v40-dl-btn.is-downloaded{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent;color:#fff}
+.v40-dl-btn.is-error{border-color:#b45309;color:#fcd34d}
+.v40-dl-btn:disabled{opacity:.65;cursor:wait}
+#audius-results .audius-result{grid-template-columns:52px 1fr auto auto!important}
+#audius-results .v40-dl-btn{grid-column:4;grid-row:1/3}
+.v40-wrap-row{display:flex;align-items:center;gap:8px}
+.v40-wrap-row>.v26-row,.v40-wrap-row>.v30-track{flex:1;min-width:0;width:auto}
+.v40-downloads{border:1px solid #4c3a6e;border-radius:18px;background:#171221;padding:18px;margin:18px 0}
+.v40-downloads h2{color:#fff!important;margin:0 0 6px;font-size:20px}
+.v40-downloads .v40-dl-note{color:#ddd2f2;line-height:1.55;margin:0 0 12px;font-size:14.5px}
+.v40-dl-list{display:grid;gap:4px}
+.v40-dl-row{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:12px}
+.v40-dl-row:hover{background:#211936}
+.v40-dl-row img,.v40-dl-cover{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:linear-gradient(135deg,#7c3aed,#db2777);display:grid;place-items:center;color:#fff;font-size:20px}
+.v40-dl-info{flex:1;min-width:0}
+.v40-dl-info strong{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v40-dl-info small{display:block;color:#cdc2e6;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v40-dl-play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:16px;cursor:pointer}
+.v40-dl-status{min-height:22px;color:#e9d5ff;font-size:14px;margin:8px 0 0}
+#v40-player-dl.is-downloaded{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+</style>
+<script id="soul-v40-js">
+(function(){
+'use strict';
+if(window.__soulV40Ready)return;window.__soulV40Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function lsGet(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* ===== 1) Desativar animes (normal, sem anime) ===== */
+var ANIME_OFF_KEY='soulSoundAnimeOffV1';
+function animeOff(){return lsGet(ANIME_OFF_KEY,false)===true}
+function applyAnimeOff(){
+ var off=animeOff();
+ document.body.classList.toggle('v40-no-anime',off);
+ if(off){
+  document.body.classList.remove('bankai-on','v32-skill-on','v26-party');
+  var sheet=$('v24-mode-sheet');if(sheet)sheet.hidden=true;
+  document.body.style.removeProperty('--player-scene-art');
+ }
+ var sw=$('v40-anime-switch');
+ if(sw)sw.setAttribute('aria-checked',String(!off));
+}
+function setAnimeOff(off){
+ off=!!off;
+ if(off&&window.__soulV26&&window.__soulV26.partyOn){
+  lsSet('soulSoundV40PartyWas',!!window.__soulV26.partyOn());
+  if(window.__soulV26.setParty)window.__soulV26.setParty(false);
+ }
+ lsSet(ANIME_OFF_KEY,off);
+ applyAnimeOff();
+ if(!off){
+  if(window.__soulV26&&window.__soulV26.setParty&&lsGet('soulSoundV40PartyWas',false))window.__soulV26.setParty(true);
+  if(window.__soulV32&&window.__soulV32.sync)window.__soulV32.sync();
+ }
+}
+function ensureAnimeRow(){
+ var party=$('v26-party-row');
+ if(!party||$('v40-anime-row'))return;
+ var row=el('div','v26-switch-row v40-anime-row');row.id='v40-anime-row';
+ var tx=el('div');
+ tx.append(el('strong',null,'Modos de anime'),el('small',null,'Desligado, o app fica normal: sem modos, cenário, habilidade nem medidor — só o tema violeta limpo. Religar traz tudo de volta.'));
+ var sw=el('button','v26-switch');sw.type='button';sw.id='v40-anime-switch';
+ sw.setAttribute('role','switch');sw.setAttribute('aria-label','Modos de anime');
+ sw.setAttribute('aria-checked',String(!animeOff()));
+ sw.addEventListener('click',function(){setAnimeOff(animeOff()?false:true)});
+ row.append(tx,sw);
+ party.parentNode.insertBefore(row,party);
+}
+
+/* ===== downloads: estado e botão em cada música ===== */
+function downloads(){return (window.__soulV26&&window.__soulV26.downloads&&window.__soulV26.downloads())||lsGet('soulSoundDownloadsV1',{})||{}}
+function fmtSize(n){if(!n)return'0 KB';if(n<1048576)return Math.round(n/1024)+' KB';return (n/1048576).toFixed(1).replace('.',',')+' MB'}
+var dlStatusMsg='';
+function setDlStatus(msg){
+ dlStatusMsg=msg||'';
+ document.querySelectorAll('.v40-dl-status').forEach(function(n){n.textContent=dlStatusMsg});
+}
+function paintDlBtn(b,track){
+ if(!b||!track||!track.url)return;
+ var d=downloads()[track.url];
+ b.classList.toggle('is-downloaded',!!d);
+ if(b.dataset.v40Busy==='1')return;
+ if(d){b.textContent='✓';b.title='Baixada ('+fmtSize(d.size)+') — toque pra apagar o download';b.setAttribute('aria-label','Apagar download de '+(track.title||'música'))}
+ else{b.textContent='⬇';b.title='Baixar pra ouvir offline';b.setAttribute('aria-label','Baixar '+(track.title||'música')+' pra ouvir offline')}
+}
+function refreshDlButtons(){
+ document.querySelectorAll('.v40-dl-btn[data-v40-url]').forEach(function(b){
+  paintDlBtn(b,{url:b.dataset.v40Url,title:b.dataset.v40Title||''});
+ });
+ renderDownloads();
+}
+async function toggleDownload(track,b){
+ if(!track||!track.url){setDlStatus('Essa música não tem link pra baixar.');return}
+ if(b&&b.dataset.v40Busy==='1')return;
+ var api=window.__soulV26;
+ if(downloads()[track.url]){
+  if(b&&b.dataset.v40Confirm!=='1'){b.dataset.v40Confirm='1';b.textContent='🗑';b.title='Toque de novo pra apagar o download';setTimeout(function(){if(b){delete b.dataset.v40Confirm;paintDlBtn(b,track)}},3500);return}
+  if(b){delete b.dataset.v40Confirm;b.dataset.v40Busy='1';b.disabled=true}
+  try{await api.removeDownload(track.url);setDlStatus('Download apagado: '+(track.title||'música')+'.')}
+  catch(e){setDlStatus('Não consegui apagar o download agora.')}
+  if(b){delete b.dataset.v40Busy;b.disabled=false}
+  refreshDlButtons();return;
+ }
+ if(!navigator.onLine){setDlStatus('Sem internet agora — conecte pra baixar. As já baixadas tocam offline.');return}
+ if(b){b.dataset.v40Busy='1';b.disabled=true;b.textContent='⏳';b.title='Baixando…';b.classList.remove('is-error')}
+ setDlStatus('Baixando '+(track.title||'música')+'…');
+ try{
+  var size=await api.downloadTrack(track);
+  setDlStatus('Baixada ✓ '+(track.title||'Música')+' ('+fmtSize(size)+'). Agora toca sem internet, na seção Baixadas.');
+ }catch(e){
+  if(b)b.classList.add('is-error');
+  setDlStatus('Não deu pra baixar “'+(track.title||'essa música')+'”: a fonte dela bloqueou o download (CORS). Ela continua tocando online.');
+ }
+ if(b){delete b.dataset.v40Busy;b.disabled=false}
+ refreshDlButtons();
+}
+function dlButton(track){
+ var b=el('button','v40-dl-btn');b.type='button';
+ b.dataset.v40Url=track.url;b.dataset.v40Title=track.title||'';
+ paintDlBtn(b,track);
+ b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();toggleDownload(track,b)});
+ return b;
+}
+function addDl(row,track){
+ if(!row||!track||!track.url)return;
+ if(row.querySelector(':scope > .v40-dl-btn'))return;
+ row.appendChild(dlButton(track));
+}
+function wrapAddDl(node,track){
+ if(!node||!track||!track.url)return;
+ var parent=node.parentNode;if(!parent)return;
+ if(parent.classList&&parent.classList.contains('v40-wrap-row')){
+  if(!parent.querySelector(':scope > .v40-dl-btn'))parent.appendChild(dlButton(track));
+  return;
+ }
+ var wrap=el('div','v40-wrap-row');
+ parent.insertBefore(wrap,node);wrap.appendChild(node);wrap.appendChild(dlButton(track));
+}
+/* pools de faixas conhecidas */
+function historyTracks(){var v=lsGet('soulSoundHistoryV1',[]);return Array.isArray(v)?v:[]}
+function favoriteTracks(){
+ var out=[];try{
+  var key='soulSoundFavoritesV1:'+encodeURIComponent(localStorage.getItem('soulSoundSupabaseActiveSessionV1')||'guest');
+  var v=lsGet(key,[]);if(Array.isArray(v))out=v;
+ }catch(e){}
+ return out;
+}
+function pools(){
+ var p=[];
+ try{p.push((window.soulSoundPlayer&&window.soulSoundPlayer.getTracks())||[])}catch(e){}
+ p.push(historyTracks());p.push(favoriteTracks());
+ try{(window.__soulPlaylists&&window.__soulPlaylists.list()||[]).forEach(function(pl){p.push(pl.tracks||[])})}catch(e){}
+ try{if(window.__soulV30&&window.__soulV30.loveTracks)p.push(window.__soulV30.loveTracks)}catch(e){}
+ var d=downloads();p.push(Object.keys(d).map(function(u){var m=d[u]||{};return{title:m.title,creator:m.creator,url:u,duration:m.duration,genre:m.genre,artwork_url:m.artwork_url,source:m.source}}));
+ return p;
+}
+function findTrack(title,creator){
+ if(!title)return null;
+ var ps=pools();
+ for(var i=0;i<ps.length;i++){
+  var hit=ps[i].find(function(t){return t&&t.url&&t.title===title&&(!creator||!t.creator||t.creator===creator)});
+  if(hit)return hit;
+ }
+ return null;
+}
+function rowTitleCreator(row){
+ var strong=row.querySelector('strong');
+ var title=strong?strong.textContent.trim():'';
+ var smalls=row.querySelectorAll('small'),creator='';
+ for(var i=0;i<smalls.length;i++){
+  var t=smalls[i].textContent.trim().replace(/^Artista:\s*/,'');
+  if(t&&!/duração|remix|versão|fonte|direitos|baixada|^\d+:\d+$/i.test(t)){creator=t;break}
+ }
+ return{title:title,creator:creator};
+}
+function decorateTracks(){
+ /* busca */
+ var results=$('audius-results');
+ if(results){
+  var tracks=[];try{tracks=(window.soulSoundPlayer&&window.soulSoundPlayer.getTracks())||[]}catch(e){}
+  results.querySelectorAll('.audius-result').forEach(function(card,index){
+   if(card.querySelector(':scope > .v40-dl-btn'))return;
+   var tc=rowTitleCreator(card);
+   var t=(tracks[index]&&tracks[index].title===tc.title)?tracks[index]:findTrack(tc.title,tc.creator);
+   addDl(card,t);
+  });
+ }
+ /* favoritos */
+ var favs=$('favorites-list');
+ if(favs){
+  var ft=favoriteTracks();
+  favs.querySelectorAll('.audius-result').forEach(function(card,index){
+   if(card.querySelector(':scope > .v40-dl-btn'))return;
+   var tc=rowTitleCreator(card);
+   addDl(card,findTrack(tc.title,tc.creator)||ft[index]);
+  });
+ }
+ /* histórico */
+ var hist=$('v21-history-list');
+ if(hist){
+  var ht=historyTracks();
+  hist.querySelectorAll('li').forEach(function(li,index){
+   if(li.querySelector(':scope > .v40-dl-btn'))return;
+   addDl(li,ht[index]||findTrack(rowTitleCreator(li).title,''));
+  });
+ }
+ /* sugestões / para descobrir */
+ document.querySelectorAll('.discovery-track').forEach(function(card){
+  if(card.querySelector(':scope > .v40-dl-btn'))return;
+  var tc=rowTitleCreator(card);
+  addDl(card,findTrack(tc.title,tc.creator));
+ });
+ /* exclusiva */
+ var ex=$('exclusive-playlist-items');
+ if(ex)ex.querySelectorAll('li').forEach(function(li){
+  if(li.querySelector(':scope > .v40-dl-btn'))return;
+  var label=((li.querySelector('span')||{}).textContent||'').trim();
+  var parts=label.split(' — ');
+  var creator=parts.length>1?parts[0]:'',title=parts.length>1?parts.slice(1).join(' — '):label;
+  addDl(li,findTrack(title,creator));
+ });
+ /* fila */
+ var queue=$('v21-queue-list');
+ if(queue)queue.querySelectorAll('li').forEach(function(li){
+  if(li.querySelector(':scope > .v40-dl-btn'))return;
+  var first=li.querySelector('button');
+  if(!first||/Fim da lista/.test(first.textContent))return;
+  var label=first.textContent.replace(/^🔀\s*/,'').trim();
+  var parts=label.split(' · ');
+  addDl(li,findTrack(parts[0],parts.length>1?parts.slice(1).join(' · '):''));
+ });
+ /* início: ouvir de novo + favoritos (linhas-botão) */
+ document.querySelectorAll('#home-view .v26-row').forEach(function(row){
+  var tc=rowTitleCreator(row);
+  wrapAddDl(row,findTrack(tc.title,tc.creator));
+ });
+ /* especial: feita pra você */
+ var love=(window.__soulV30&&window.__soulV30.loveTracks)||[];
+ document.querySelectorAll('.v30-track').forEach(function(row){
+  var tc=rowTitleCreator(row);
+  var t=love.find(function(x){return x.title===tc.title})||findTrack(tc.title,tc.creator);
+  wrapAddDl(row,t);
+ });
+ /* reprodutor tela cheia */
+ var bottom=document.querySelector('.v24-bottom-row');
+ if(bottom&&!$('v40-player-dl')){
+  var b=el('button','v24-chip','⬇ Baixar');b.type='button';b.id='v40-player-dl';
+  b.setAttribute('aria-label','Baixar a música atual pra ouvir offline');
+  b.addEventListener('click',function(){
+   var t=null;try{t=window.soulSoundPlayer&&window.soulSoundPlayer.getCurrentTrack()}catch(e){}
+   if(!t){setDlStatus('Toque uma música primeiro pra baixar.');return}
+   toggleDownload(t,null).then(paintPlayerDl);
+  });
+  bottom.appendChild(b);
+ }
+ paintPlayerDl();
+}
+function paintPlayerDl(){
+ var b=$('v40-player-dl');if(!b)return;
+ var t=null;try{t=window.soulSoundPlayer&&window.soulSoundPlayer.getCurrentTrack()}catch(e){}
+ var d=t&&downloads()[t.url];
+ b.classList.toggle('is-downloaded',!!d);
+ b.textContent=d?'✓ Baixada':'⬇ Baixar';
+ b.title=d?'Baixada — toque pra apagar o download':'Baixar pra ouvir offline';
+}
+
+/* ===== seção Baixadas (visível também offline) ===== */
+function downloadedTracks(){
+ var d=downloads();
+ return Object.keys(d).map(function(u){
+  var m=d[u]||{};
+  return{title:m.title||'Faixa baixada',creator:m.creator||'',url:u,duration:m.duration||null,genre:m.genre||'',artwork_url:m.artwork_url||'',source:m.source||'',size:m.size||0,at:m.at||0};
+ }).sort(function(a,b){return b.at-a.at});
+}
+function downloadsSection(id){
+ var sec=el('section','v40-downloads');sec.id=id;
+ sec.appendChild(el('h2',null,'⬇ Baixadas'));
+ var note=el('p','v40-dl-note');note.className='v40-dl-note';
+ sec.appendChild(note);
+ var list=el('div','v40-dl-list');sec.appendChild(list);
+ var status=el('p','v40-dl-status');status.setAttribute('aria-live','polite');status.textContent=dlStatusMsg;
+ sec.appendChild(status);
+ return sec;
+}
+function renderDownloads(){
+ ['v40-downloads-home','v40-downloads-playlists'].forEach(function(id){
+  var sec=$(id);if(!sec)return;
+  var tracks=downloadedTracks();
+  var total=tracks.reduce(function(a,t){return a+(t.size||0)},0);
+  var note=sec.querySelector('.v40-dl-note');
+  if(note)note.textContent=tracks.length
+   ?(tracks.length+' música(s) neste aparelho ('+fmtSize(total)+'). Tocam sem internet — é só apertar o ▶.')
+   :'Nenhuma música baixada ainda. Toque no ⬇ de qualquer música (busca, playlists, favoritos…) pra ela tocar sem internet.';
+  var list=sec.querySelector('.v40-dl-list');if(!list)return;
+  list.replaceChildren();
+  tracks.forEach(function(t,index){
+   var row=el('div','v40-dl-row');
+   if(t.artwork_url){var img=document.createElement('img');img.src=t.artwork_url;img.alt='';img.loading='lazy';row.appendChild(img)}
+   else row.appendChild(el('span','v40-dl-cover','♪'));
+   var info=el('span','v40-dl-info');
+   info.append(el('strong',null,t.title),el('small',null,(t.creator||'Artista não informado')+' · '+fmtSize(t.size)+' · offline ✓'));
+   var play=el('button','v40-dl-play','▶');play.type='button';
+   play.setAttribute('aria-label','Tocar '+t.title+' (baixada)');
+   play.addEventListener('click',function(){
+    if(window.soulSoundPlayer&&window.soulSoundPlayer.playQueue)window.soulSoundPlayer.playQueue(downloadedTracks(),index);
+   });
+   row.append(info,play,dlButton(t));
+   list.appendChild(row);
+  });
+ });
+}
+function ensureDownloadsSections(){
+ var home=$('home-view');
+ if(home&&!$('v40-downloads-home')){
+  var sec=downloadsSection('v40-downloads-home');
+  var cats=null;
+  home.querySelectorAll('h2').forEach(function(h){if(h.textContent.trim()==='Explorar estilos')cats=h});
+  if(cats)home.insertBefore(sec,cats);else home.appendChild(sec);
+ }
+ var playlists=$('playlists-view');
+ if(playlists&&!$('v40-downloads-playlists')){
+  var sec2=downloadsSection('v40-downloads-playlists');
+  var anchor=$('soul-playlists');
+  if(anchor&&anchor.parentNode===playlists)playlists.insertBefore(sec2,anchor);
+  else playlists.prepend(sec2);
+ }
+ renderDownloads();
+}
+
+/* ===== aviso offline honesto ===== */
+function ensureBanner(){
+ var shell=$('app-shell');if(!shell)return null;
+ var banner=$('v40-offline-banner');
+ if(!banner){
+  banner=el('div','v40-offline-banner');banner.id='v40-offline-banner';
+  banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');
+  var main=$('inicio');
+  if(main)main.insertBefore(banner,main.firstChild);else shell.prepend(banner);
+ }
+ return banner;
+}
+function paintBanner(){
+ var banner=ensureBanner();if(!banner)return;
+ var offline=!navigator.onLine;
+ banner.hidden=!offline;
+ if(!offline)return;
+ var label=$('auth-account-email');
+ var email=label&&label.dataset?label.dataset.email:'';
+ var expired=window.__soulSessionExpiredLocal===true;
+ if(email&&expired)banner.textContent='📴 Sem internet — sua sessão venceu, mas você entrou neste aparelho pra ouvir suas músicas baixadas (seção Baixadas). Quando a internet voltar, a gente renova a sessão; pode ser que peça login de novo. Login novo precisa de internet.';
+ else if(email)banner.textContent='📴 Sem internet — você entrou com sua conta salva neste aparelho. Suas músicas baixadas tocam normalmente na seção Baixadas.';
+ else banner.textContent='📴 Sem internet — você está ouvindo neste aparelho. Suas músicas baixadas tocam normalmente na seção Baixadas. Pra entrar na conta, precisa de internet.';
+}
+window.addEventListener('online',paintBanner);
+window.addEventListener('offline',paintBanner);
+window.addEventListener('soul-offline-local',paintBanner);
+
+/* ===== pintura geral idempotente ===== */
+var scheduled=false;
+function paint(){
+ scheduled=false;
+ applyAnimeOff();
+ ensureAnimeRow();
+ ensureDownloadsSections();
+ decorateTracks();
+ paintBanner();
+}
+function schedule(){
+ if(scheduled)return;scheduled=true;
+ setTimeout(paint,60);
+}
+if(window.MutationObserver){
+ new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+}
+setInterval(function(){paintPlayerDl();paintBanner()},1500);
+paint();
+window.__soulV40={version:40,animeOff:animeOff,setAnimeOff:setAnimeOff,downloadedTracks:downloadedTracks,renderDownloads:renderDownloads,decorateTracks:decorateTracks,toggleDownload:toggleDownload,paint:paint};
+})();
+</script>
+
 </body></html>
