@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "soul-sound-static-v2-acesso-visitante";
+const CACHE = "soul-sound-static-v3-como-atualizar";
 const SAFE = new Set(["manifest.webmanifest", "icons/soul-sound.svg", "icons/soul-sound-192.png", "icons/soul-sound-512.png", "assets/anime-themes.css", "assets/player-search-redesign.css", "assets/anime-themes.js"]);
 self.addEventListener("install", event => event.waitUntil((async () => {
   const c = await caches.open(CACHE);

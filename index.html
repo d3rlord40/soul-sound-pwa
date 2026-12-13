@@ -390,4 +390,82 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
  try{local();}catch(error){announce(error.message);submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}
  let savedGuest=false;try{savedGuest=localStorage.getItem(GUEST_KEY)==='1'}catch{}let hasSavedSession=false;try{hasSavedSession=Boolean(localStorage.getItem(SESSION_POINTER))}catch{}if(savedGuest&&!hasSavedSession){enterAsGuest()}else if(!configured()){showLogin()}else{submit.disabled=false;switcher.disabled=false;resumeSession().then(ok=>{if(!ok&&!currentUser&&!guestMode)showLogin(message.textContent)})}
 })();
-</script><script src="./assets/anime-themes.js"></script></body></html>
+</script><script src="./assets/anime-themes.js"></script><style id="soul-update-help-style">
+.soul-update-help-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;margin-top:14px;border:1px solid #ff6838;border-radius:999px;background:transparent;color:#ffb59d;font:inherit;font-weight:600;cursor:pointer}
+.soul-update-help-btn:focus-visible,.soul-update-help-close:focus-visible{outline:3px solid #ff6838;outline-offset:2px}
+footer .soul-update-help-btn{margin-top:0}
+.soul-update-help-backdrop{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);padding:16px;box-sizing:border-box}
+.soul-update-help-backdrop[hidden]{display:none}
+.soul-update-help-panel{background:#17120f;color:#fff7f2;border:1px solid #ff6838;border-radius:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:22px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.soul-update-help-panel h2{margin:0 0 6px;font-size:1.35rem}
+.soul-update-help-version{margin:0 0 14px;color:#ffb59d;font-weight:600}
+.soul-update-help-panel ol{margin:0 0 14px;padding-left:1.4em;line-height:1.55}
+.soul-update-help-panel li{margin-bottom:10px}
+.soul-update-help-note{line-height:1.55;color:#f3d9cf}
+
+.soul-update-help-steps{list-style:none;padding:0}
+.soul-update-help-steps li{display:flex;align-items:center;gap:16px;background:rgba(255,104,56,.08);border:1px solid rgba(255,104,56,.35);border-radius:16px;padding:14px;margin-bottom:12px}
+.soul-update-help-art{flex:0 0 72px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#0f0b09;border-radius:14px}
+.soul-update-help-art svg{width:56px;height:56px}
+.soul-update-help-close{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:999px;background:#ff6838;color:#1a0d07;font:inherit;font-weight:800;cursor:pointer}
+</style>
+<div class="soul-update-help-backdrop" id="soul-update-help" hidden>
+  <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
+    <h2 id="soul-update-help-title">Como atualizar o app</h2>
+    <p class="soul-update-help-version">Versão do app: v20</p>
+    <ol class="soul-update-help-steps">
+      <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#ff6838" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#ffb59d" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#fff7f2"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
+      <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#ffb59d" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#ff6838" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
+      <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#ffb59d" stroke-width="4"/><path d="M32 18v14l10 7" fill="none" stroke="#ff6838" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 4v6M50 10l-4 5" stroke="#fff7f2" stroke-width="4" stroke-linecap="round"/></svg></span><span><strong>Passo 3.</strong> Abra o Soul Sound de novo e espere alguns segundos na tela inicial — ele procura e baixa a atualização sozinho.</span></li>
+      <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 24a20 20 0 1 0 3 14" fill="none" stroke="#ff6838" stroke-width="6" stroke-linecap="round"/><path d="M54 10v15H39" fill="none" stroke="#fff7f2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 4.</strong> Se nada mudar, feche e abra mais uma vez.</span></li>
+      <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 54S10 40 10 24a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#ff6838"/><path d="M23 31l7 7 12-13" fill="none" stroke="#fff7f2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 5.</strong> Suas playlists, favoritos e conta não são apagados ao atualizar.</span></li>
+    </ol>
+    <p class="soul-update-help-note">Não precisa baixar APK nem desinstalar o app. Se mesmo assim não atualizar, peça ajuda a quem te passou o app.</p>
+    <button class="soul-update-help-close" id="soul-update-help-close" type="button">Fechar</button>
+  </div>
+</div>
+<script>
+(function(){
+  var VERSION='v20';
+  var backdrop=document.getElementById('soul-update-help');
+  var closeBtn=document.getElementById('soul-update-help-close');
+  if(!backdrop||!closeBtn)return;
+  var pushed=false,lastFocus=null;
+  function openHelp(){
+    lastFocus=document.activeElement;
+    backdrop.hidden=false;
+    try{history.pushState({soulUpdateHelp:true},'',location.href);pushed=true}catch(e){pushed=false}
+    closeBtn.focus();
+  }
+  function hideHelp(){
+    backdrop.hidden=true;
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  function closeHelp(){
+    if(backdrop.hidden)return;
+    if(pushed){pushed=false;hideHelp();try{history.back()}catch(e){}}
+    else hideHelp();
+  }
+  closeBtn.addEventListener('click',closeHelp);
+  backdrop.addEventListener('click',function(e){if(e.target===backdrop)closeHelp()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeHelp()});
+  window.addEventListener('popstate',function(){
+    if(!backdrop.hidden&&pushed){pushed=false;hideHelp()}
+  });
+  function makeButton(){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='soul-update-help-btn';
+    b.textContent='Como atualizar o app';
+    b.setAttribute('aria-haspopup','dialog');
+    b.addEventListener('click',openHelp);
+    return b;
+  }
+  var privacy=document.querySelector('.auth-privacy');
+  if(privacy&&privacy.parentNode)privacy.parentNode.insertBefore(makeButton(),privacy.nextSibling);
+  var footer=document.querySelector('footer');
+  if(footer)footer.appendChild(makeButton());
+  window.__soulUpdateHelpVersion=VERSION;
+})();
+</script>
+</body></html>
