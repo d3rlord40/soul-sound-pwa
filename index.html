@@ -97,7 +97,7 @@ footer{color:#ddd2f2}
 .install-app-button{display:block;margin:14px auto 0;min-height:48px;padding:10px 18px;border:1px solid #c4b5fd;border-radius:11px;background:#c4b5fd;color:#1e1033;font-weight:800;cursor:pointer}
 .install-app-button[hidden]{display:none}
 </style>
-<script id="soul-v26-shared-capture">window.__soulSharedCode=(location.hash.match(/^#playlist=([A-Za-z0-9_-]+)$/)||[])[1]||"";</script></head><body><div id="startup-splash" role="status" aria-label="Carregando o Soul Sound" inert><span class="splash-mark" aria-hidden="true">✦</span><span class="splash-loading">Carregando…</span></div>
+<script id="soul-v26-shared-capture">window.__soulSharedCode=(location.hash.match(/^#playlist=([A-Za-z0-9_-]+)$/)||[])[1]||"";window.__soulDuoCode=(location.hash.match(/^#duo=([A-Za-z0-9_-]+)$/)||[])[1]||"";</script></head><body><div id="startup-splash" role="status" aria-label="Carregando o Soul Sound" inert><span class="splash-mark" aria-hidden="true">✦</span><span class="splash-loading">Carregando…</span></div>
 <style id="soul-v30-early-style">
 html.v30-hold #auth-gate{display:none!important}
 #startup-splash{animation:none!important;flex-direction:column;gap:16px;background:radial-gradient(ellipse at 50% 38%,#4c1d95 0%,#2a1245 45%,#0d0a14 78%)!important}
@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v35</p>
+    <p class="soul-update-help-version">Versão do app: v36</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2849,7 +2849,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v35'));
+ card4.appendChild(el('p','v26-note','Versão do app: v36'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4023,7 +4023,7 @@ if(settingsEl&&window.MutationObserver)new MutationObserver(function(){placeApk(
 setInterval(refresh,1200);
 
 /* ===== 3. Nova versão sem fechar o app ===== */
-var CURRENT_VERSION=35,updateSeen=0,updateBanner=null,checking=false;
+var CURRENT_VERSION=36,updateSeen=0,updateBanner=null,checking=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname}
 function updateSilenced(){try{return Math.max(Number(localStorage.getItem('soulUpdateDismissedV')||0),Number(localStorage.getItem('soulUpdateTriedV')||0))}catch(e){return 0}}
 function showUpdateBanner(version){
@@ -4682,6 +4682,400 @@ var label=$('auth-account-email');
 if(label&&window.MutationObserver)new MutationObserver(function(){paintAccount()}).observe(label,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-email']});
 setInterval(function(){paintAccount();cleanTexts()},2500);
 window.__soulV35={version:35,paintAccount:paintAccount,toast:toast,inAppBrowser:inAppBrowser};
+})();
+</script>
+
+<style id="soul-v36-style">
+/* v36: despertador musical, letra traduzida, playlist a dois */
+.v36-card{background:linear-gradient(145deg,rgba(124,58,237,.22),rgba(219,39,119,.12));border:1px solid rgba(167,139,250,.45);border-radius:20px;padding:16px;margin:18px 0;color:#fff}
+.v36-card h2{margin:0 0 4px;font-size:20px;color:#fff}
+.v36-note{color:#ddd3f5;font-size:13px;line-height:1.5;margin:6px 0}
+.v36-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.v36-row label{font-weight:700;font-size:14px}
+.v36-time,.v36-select{background:#171221;color:#fff;border:1px solid #7c3aed;border-radius:12px;padding:10px 12px;font:inherit;min-height:48px}
+.v36-days{display:flex;gap:6px;flex-wrap:wrap}
+.v36-day{min-width:48px;min-height:48px;border-radius:999px;border:1px solid #7c3aed;background:#171221;color:#cdc2e6;font-weight:800;cursor:pointer}
+.v36-day[aria-pressed="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+.v36-btn{min-height:48px;border-radius:999px;border:1px solid #7c3aed;background:#241733;color:#fff;font-weight:800;padding:10px 16px;cursor:pointer}
+.v36-btn.primary{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent}
+.v36-btn[aria-pressed="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent}
+.v36-status{color:#e9e2ff;font-size:14px;font-weight:700;min-height:20px}
+.v36-alarm-overlay{position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at 50% 30%,#4c1d95,#0d0a14 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:24px}
+.v36-alarm-overlay[hidden]{display:none!important}
+.v36-alarm-overlay .v36-big{font-size:64px}
+.v36-alarm-overlay h2{margin:0;font-size:32px}
+.v36-alarm-overlay .v36-btn{min-width:220px;font-size:17px}
+.v36-pt-btn{min-height:44px;border-radius:999px;border:1px solid #7c3aed;background:#241733;color:#fff;font-weight:800;padding:8px 14px;cursor:pointer;margin-left:8px}
+.v36-pt-btn[aria-pressed="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent}
+.v36-pt-line{display:block;color:#f9a8d4;font-size:.82em;font-weight:600;margin-top:2px}
+.v29-karaoke-lines .v36-pt-line{font-size:.6em}
+</style>
+<script id="soul-v36-js">
+(function(){
+'use strict';if(window.__soulV36Ready)return;window.__soulV36Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function btn(cls,label,aria){var b=el('button',cls,label);b.type='button';if(aria)b.setAttribute('aria-label',aria);return b}
+function lsGet(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function toast(msg){if(window.__soulV35&&window.__soulV35.toast)window.__soulV35.toast(msg)}
+
+/* ================= 2. Despertador musical ================= */
+var ALARM_KEY='soulSoundAlarmV1';
+var DAY_NAMES=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function alarm(){var a=lsGet(ALARM_KEY,{});return{on:a.on===true,time:/^\d{2}:\d{2}$/.test(a.time||'')?a.time:'07:00',days:Array.isArray(a.days)&&a.days.length?a.days:[1,2,3,4,5],source:String(a.source||'fav'),lastFired:String(a.lastFired||''),snoozeUntil:Number(a.snoozeUntil||0)}}
+function saveAlarm(a){lsSet(ALARM_KEY,a);paintAlarmCards()}
+function favoriteTracks(){
+ try{
+  var key='soulSoundFavoritesV1:'+encodeURIComponent(localStorage.getItem('soulSoundSupabaseActiveSessionV1')||'guest');
+  var v=JSON.parse(localStorage.getItem(key)||'[]');
+  return Array.isArray(v)?v.filter(function(t){return t&&t.url}):[];
+ }catch(e){return[]}
+}
+function alarmTracks(a){
+ if(a.source.indexOf('pl:')===0&&window.__soulPlaylists){
+  var pl=window.__soulPlaylists.list().find(function(p){return p.id===a.source.slice(3)});
+  if(pl)return pl.tracks||[];
+ }
+ return favoriteTracks();
+}
+var rampTimer=0,prevVolume=null;
+function rampVolume(){
+ var audio=$('audio');if(!audio)return;
+ if(prevVolume==null)prevVolume=audio.volume;
+ var step=0;audio.volume=0.08;
+ clearInterval(rampTimer);
+ rampTimer=setInterval(function(){
+  step++;audio.volume=Math.min(1,0.08+step*0.05);
+  if(audio.volume>=1)clearInterval(rampTimer);
+ },3000);
+}
+function restoreVolume(){clearInterval(rampTimer);var audio=$('audio');if(audio&&prevVolume!=null)audio.volume=prevVolume;prevVolume=null}
+function alarmOverlay(){
+ var ov=$('v36-alarm-overlay');if(ov)return ov;
+ ov=el('section','v36-alarm-overlay');ov.id='v36-alarm-overlay';ov.hidden=true;
+ ov.setAttribute('role','alertdialog');ov.setAttribute('aria-label','Despertador musical');
+ ov.appendChild(el('div','v36-big','⏰'));
+ ov.appendChild(el('h2',null,'Bom dia! ☀️'));
+ var sub=el('p','v36-note','Sua música pra começar o dia.');sub.id='v36-alarm-sub';ov.appendChild(sub);
+ var snooze=btn('v36-btn','😴 Soneca · 5 min','Soneca de 5 minutos');snooze.id='v36-alarm-snooze';
+ snooze.addEventListener('click',function(){
+  var a=alarm();a.snoozeUntil=Date.now()+5*60000;saveAlarm(a);
+  var audio=$('audio');if(audio)audio.pause();
+  restoreVolume();ov.hidden=true;
+  toast('Soneca de 5 minutos. Deixo o app aberto pra tocar de novo 😴');
+ });
+ var off=btn('v36-btn primary','Desligar despertador','Desligar o despertador');off.id='v36-alarm-off';
+ off.addEventListener('click',function(){ov.hidden=true;restoreVolume()});
+ ov.append(snooze,off);
+ document.body.appendChild(ov);
+ return ov;
+}
+function fireAlarm(){
+ var a=alarm(),tracks=alarmTracks(a);
+ var ov=alarmOverlay();ov.hidden=false;
+ var sub=$('v36-alarm-sub');
+ if(tracks.length&&window.soulSoundPlayer&&window.soulSoundPlayer.playQueue){
+  window.soulSoundPlayer.playQueue(tracks.slice(),0);
+  rampVolume();
+  if(sub)sub.textContent='Tocando '+(a.source==='fav'?'seus favoritos':'sua playlist')+' · volume subindo devagar.';
+ }else if(sub){
+  sub.textContent='Não achei músicas pra tocar. Escolha uma playlist ou favorite músicas e teste de novo.';
+ }
+ try{
+  if(window.Notification&&Notification.permission==='granted')new Notification('⏰ Soul Sound',{body:'Bom dia! Seu despertador musical tocou.'});
+ }catch(e){}
+ return tracks.length;
+}
+function checkAlarm(now){
+ now=now||new Date();
+ var a=alarm();if(!a.on)return false;
+ if(a.snoozeUntil&&now.getTime()>=a.snoozeUntil){
+  a.snoozeUntil=0;saveAlarm(a);fireAlarm();return true;
+ }
+ var hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+ var stamp=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate()+' '+a.time;
+ if(hh+':'+mm===a.time&&a.days.indexOf(now.getDay())>=0&&a.lastFired!==stamp){
+  a.lastFired=stamp;saveAlarm(a);fireAlarm();return true;
+ }
+ return false;
+}
+setInterval(function(){checkAlarm()},15000);
+function alarmCard(){
+ var card=el('section','v36-card');card.id='v36-alarm-card';
+ card.appendChild(el('h2',null,'⏰ Despertador musical'));
+ card.appendChild(el('p','v36-note','Acorde com sua playlist ou favoritos, com o volume subindo devagar.'));
+ var a=alarm();
+ var row1=el('div','v36-row');
+ var timeLabel=el('label',null,'Hora');timeLabel.htmlFor='v36-alarm-time';
+ var time=document.createElement('input');time.type='time';time.id='v36-alarm-time';time.className='v36-time';time.value=a.time;
+ time.addEventListener('change',function(){var x=alarm();x.time=time.value||'07:00';saveAlarm(x)});
+ var srcLabel=el('label',null,'Tocar');srcLabel.htmlFor='v36-alarm-source';
+ var src=document.createElement('select');src.id='v36-alarm-source';src.className='v36-select';
+ var favOpt=el('option',null,'♥ Meus favoritos');favOpt.value='fav';src.appendChild(favOpt);
+ ((window.__soulPlaylists&&window.__soulPlaylists.list())||[]).forEach(function(pl){
+  var o=el('option',null,'♪ '+pl.name);o.value='pl:'+pl.id;src.appendChild(o);
+ });
+ src.value=a.source;if(src.value!==a.source)src.value='fav';
+ src.addEventListener('change',function(){var x=alarm();x.source=src.value;saveAlarm(x)});
+ row1.append(timeLabel,time,srcLabel,src);
+ card.appendChild(row1);
+ var days=el('div','v36-days');days.setAttribute('role','group');days.setAttribute('aria-label','Dias do despertador');
+ [1,2,3,4,5,6,0].forEach(function(d){
+  var b=btn('v36-day',DAY_NAMES[d],'Despertar '+DAY_NAMES[d]);
+  b.dataset.day=String(d);b.setAttribute('aria-pressed',String(a.days.indexOf(d)>=0));
+  b.addEventListener('click',function(){
+   var x=alarm(),i=x.days.indexOf(d);
+   if(i>=0)x.days.splice(i,1);else x.days.push(d);
+   if(!x.days.length)x.days=[d];
+   saveAlarm(x);
+  });
+  days.appendChild(b);
+ });
+ card.appendChild(days);
+ var row2=el('div','v36-row');
+ var toggle=btn('v36-btn primary',a.on?'Despertador ligado ✓':'Ligar despertador','Ligar ou desligar o despertador');
+ toggle.id='v36-alarm-toggle';toggle.setAttribute('aria-pressed',String(a.on));
+ toggle.addEventListener('click',function(){
+  var x=alarm();x.on=!x.on;x.lastFired='';saveAlarm(x);
+  toast(x.on?'Despertador ligado pra '+x.time+' ⏰ Deixe o app aberto ou em segundo plano.':'Despertador desligado.');
+ });
+ var test=btn('v36-btn','▶ Testar agora','Testar o despertador agora');test.id='v36-alarm-test';
+ test.addEventListener('click',function(){fireAlarm()});
+ row2.append(toggle,test);
+ if(window.Notification&&Notification.permission==='default'){
+  var notif=btn('v36-btn','🔔 Permitir aviso','Permitir notificação do despertador');notif.id='v36-alarm-notif';
+  notif.addEventListener('click',function(){
+   Notification.requestPermission().then(function(p){toast(p==='granted'?'Aviso permitido 🔔':'Sem aviso, mas a música toca igual.');notif.remove()});
+  });
+  row2.appendChild(notif);
+ }
+ card.appendChild(row2);
+ var status=el('p','v36-status');status.id='v36-alarm-status';status.setAttribute('aria-live','polite');
+ card.appendChild(status);
+ card.appendChild(el('p','v36-note','⚠️ Importante: deixe o Soul Sound aberto ou em segundo plano (sem fechar dos recentes). Se o app estiver totalmente fechado, ele não consegue acordar sozinho.'));
+ paintAlarmCard(card);
+ return card;
+}
+function paintAlarmCard(card){
+ var a=alarm();
+ var toggle=card.querySelector('#v36-alarm-toggle');
+ if(toggle){toggle.textContent=a.on?'Despertador ligado ✓':'Ligar despertador';toggle.setAttribute('aria-pressed',String(a.on))}
+ card.querySelectorAll('.v36-day').forEach(function(b){b.setAttribute('aria-pressed',String(a.days.indexOf(Number(b.dataset.day))>=0))});
+ var status=card.querySelector('#v36-alarm-status');
+ if(status)status.textContent=a.on?('⏰ Vai tocar às '+a.time+' em '+a.days.slice().sort(function(x,y){return((x+6)%7)-((y+6)%7)}).map(function(d){return DAY_NAMES[d]}).join(', ')+'.'):'Despertador desligado.';
+}
+function paintAlarmCards(){document.querySelectorAll('#v36-alarm-card').forEach(paintAlarmCard)}
+function decorateHomeAlarm(){
+ var home=$('home-view');if(!home||home.hidden||$('v36-alarm-card'))return;
+ var month=$('v29-month');
+ var card=alarmCard();
+ if(month)month.before(card);else home.appendChild(card);
+}
+var homeEl=$('home-view');
+if(homeEl&&window.MutationObserver)new MutationObserver(function(){decorateHomeAlarm()}).observe(homeEl,{childList:true});
+decorateHomeAlarm();
+
+/* ================= 3. Letra traduzida (PT) ================= */
+var PT_KEY='soulSoundLyricsPtV1';
+var ptMem=null;function ptCache(){if(!ptMem){var c=lsGet(PT_KEY,{});ptMem=c&&typeof c==='object'?c:{}}return ptMem}
+async function translateLine(text){
+ var cache=ptCache();
+ if(cache[text])return cache[text];
+ var out='';
+ try{
+  var r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=en%7Cpt-BR');
+  var j=await r.json();
+  var t=j&&j.responseData&&j.responseData.translatedText;
+  if(r.ok&&t&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(t))out=t;
+ }catch(e){}
+ if(!out){
+  try{
+   var r2=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=pt-BR&dt=t&q='+encodeURIComponent(text));
+   var j2=await r2.json();
+   if(Array.isArray(j2)&&Array.isArray(j2[0]))out=j2[0].map(function(s){return s&&s[0]?s[0]:''}).join('');
+  }catch(e){}
+ }
+ if(out&&out.trim().toLowerCase()!==text.trim().toLowerCase()){
+  cache[text]=out;
+  var keys=Object.keys(cache);while(keys.length>600)delete cache[keys.shift()];
+  lsSet(PT_KEY,cache);
+  return out;
+ }
+ return out||null;
+}
+var ptOn={lyrics:false,karaoke:false};
+async function applyTranslation(kind){
+ var nodes=[];
+ if(kind==='lyrics')nodes=Array.prototype.slice.call(document.querySelectorAll('#v26-lyrics-body p'));
+ else nodes=Array.prototype.slice.call(document.querySelectorAll('#v29-karaoke-lines button, #v29-karaoke-lines p'));
+ var jobs=[];
+ nodes.forEach(function(n){
+  if(!n.dataset.v36orig){
+   var clone=n.cloneNode(true);
+   clone.querySelectorAll('.v36-pt-line').forEach(function(s){s.remove()});
+   n.dataset.v36orig=(clone.textContent||'').trim();
+  }
+  var orig=n.dataset.v36orig;
+  var span=n.querySelector('.v36-pt-line');
+  if(!ptOn[kind]){if(span)span.hidden=true;return}
+  if(!orig||orig==='♪')return;
+  if(span){span.hidden=false;return}
+  jobs.push({node:n,text:orig});
+ });
+ if(!ptOn[kind])return 0;
+ var done=0,failed=0;
+ for(var i=0;i<jobs.length;i+=3){
+  var batch=jobs.slice(i,i+3);
+  var results=await Promise.all(batch.map(function(j){return translateLine(j.text)}));
+  batch.forEach(function(j,k){
+   if(!ptOn[kind])return;
+   if(results[k]){
+    var s=el('span','v36-pt-line',results[k]);
+    j.node.appendChild(s);done++;
+   }else failed++;
+  });
+ }
+ if(failed&&!done)toast('Não consegui traduzir agora (serviço grátis no limite). Tente de novo mais tarde — a letra original continua aí.');
+ else if(failed)toast('Algumas linhas não traduziram agora; o resto tá em português 🇧🇷');
+ return done;
+}
+function ptButton(kind){
+ var b=btn('v36-pt-btn','🇧🇷 PT','Traduzir a letra para português');
+ b.id='v36-pt-'+kind;b.setAttribute('aria-pressed','false');
+ b.addEventListener('click',function(){
+  ptOn[kind]=!ptOn[kind];
+  b.setAttribute('aria-pressed',String(ptOn[kind]));
+  b.textContent=ptOn[kind]?'🇧🇷 Traduzindo…':'🇧🇷 PT';
+  applyTranslation(kind).then(function(){b.textContent='🇧🇷 PT'});
+ });
+ return b;
+}
+function decoratePtButtons(){
+ var sheet=$('v26-lyrics-sheet');
+ if(sheet&&!$('v36-pt-lyrics')){
+  var h=sheet.querySelector('h3');
+  if(h)h.appendChild(ptButton('lyrics'));
+ }
+ var ov=$('v29-karaoke');
+ if(ov&&!$('v36-pt-karaoke')){
+  var head=ov.querySelector('.v29-karaoke-head');
+  if(head)head.appendChild(ptButton('karaoke'));
+ }
+}
+setInterval(decoratePtButtons,1000);decoratePtButtons();
+
+/* ================= 4. Playlist a dois ================= */
+var DUO_KEY='soulSoundDuoV1';
+function duoMap(){var m=lsGet(DUO_KEY,{});return m&&typeof m==='object'?m:{}}
+function b64urlEncode(bytes){var s='';bytes.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64urlDecode(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';var s=atob(str),out=new Uint8Array(s.length);for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i);return out}
+function coverOf(t){if(!t)return'';var a=t.artwork||t.cover_art||{};return a['480x480']||a['150x150']||t.artwork_url||t.cover_url||t.image_url||''}
+async function encodeDuo(pl,back){
+ var profileName='';
+ try{profileName=String((JSON.parse(localStorage.getItem('soulSoundProfileV1')||'{}').name)||'')}catch(e){}
+ var data={duo:1,back:back?1:0,from:profileName,n:pl.name,c:pl.cover||null,
+  t:(pl.tracks||[]).map(function(t){return[t.title,t.creator,t.url,t.duration||null,t.genre||'',coverOf(t)]})};
+ var raw=new TextEncoder().encode(JSON.stringify(data));
+ if(window.CompressionStream){
+  try{
+   var stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+   var buf=await new Response(stream).arrayBuffer();
+   return 'z'+b64urlEncode(new Uint8Array(buf));
+  }catch(e){}
+ }
+ return 'j'+b64urlEncode(raw);
+}
+async function decodeDuo(code){
+ var kind=code.charAt(0),bytes=b64urlDecode(code.slice(1));
+ if(kind==='z'&&window.DecompressionStream){
+  var stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+ }
+ return JSON.parse(new TextDecoder().decode(bytes));
+}
+function duoBase(){
+ if(/github\.io$/i.test(location.hostname))return location.origin+location.pathname;
+ return 'https://d3rlord40.github.io/soul-sound-pwa/';
+}
+async function shareDuo(pl,back){
+ try{
+  var code=await encodeDuo(pl,back);
+  var link=duoBase()+'#duo='+code;
+  if(link.length>6000){toast('Essa playlist é grande demais pra virar link. Tente uma com menos músicas.');return null}
+  var text=back?('Adicionei músicas na nossa playlist “'+pl.name+'” 💜 Abre o link pra juntar tudo, sem repetir.')
+               :('Bora montar a playlist “'+pl.name+'” a dois? 💜 Abre o link, adiciona suas músicas e me manda de volta pelo botão “Enviar de volta”.');
+  if(navigator.share)await navigator.share({title:'Playlist a dois · Soul Sound',text:text,url:link});
+  else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(link);toast('Link copiado! Manda pra pessoa 💜')}
+  else toast(link);
+  return link;
+ }catch(e){if(e&&e.name==='AbortError')return null;toast('Não consegui gerar o link agora.');return null}
+}
+function baseName(name){return String(name||'').replace(/\s*\(a dois\)\s*$/i,'').trim().toLowerCase()}
+async function importDuoFromHash(){
+ var m=location.hash.match(/^#duo=([A-Za-z0-9_-]+)$/);
+ var code=(m&&m[1])||window.__soulDuoCode||'';
+ if(!code||!window.__soulPlaylists)return false;
+ try{
+  var data=await decodeDuo(code);
+  if(!data||!data.duo||!Array.isArray(data.t))return false;
+  var name=String(data.n||'Playlist a dois').slice(0,80);
+  var lists=window.__soulPlaylists.list();
+  var existing=lists.find(function(p){return baseName(p.name)===baseName(name)});
+  var tracks=data.t.map(function(a){return{title:a[0],creator:a[1],url:a[2],duration:a[3],genre:a[4],artwork_url:a[5]}});
+  var pl,added=0;
+  if(existing){
+   pl=existing;
+   tracks.forEach(function(t){if(window.__soulPlaylists.addTrack(pl.id,t))added++});
+  }else{
+   pl=window.__soulPlaylists.create(/\(a dois\)$/i.test(name)?name:name+' (a dois)');
+   tracks.forEach(function(t){if(window.__soulPlaylists.addTrack(pl.id,t))added++});
+   if(data.c&&window.__soulPlaylists.setCover)window.__soulPlaylists.setCover(pl.id,data.c);
+  }
+  var map=duoMap();map[pl.id]={from:String(data.from||''),at:Date.now()};lsSet(DUO_KEY,map);
+  try{history.replaceState({soulSoundView:'playlists'},'','#playlists')}catch(e){}
+  var navBtn=$('soul-playlists-nav');if(navBtn)navBtn.click();
+  var who=data.from?(' de '+data.from):'';
+  toast(existing
+   ?('Playlist a dois'+who+' juntada 💜 '+added+' música(s) nova(s) entraram, sem repetir.')
+   :('Playlist a dois'+who+' chegou 💜 Adicione suas músicas com ＋ Playlist e depois toque em “Enviar de volta” dentro dela.'));
+  return true;
+ }catch(e){return false}
+}
+function currentDetail(){
+ var detail=$('soul-playlist-detail');
+ if(!detail||detail.hidden||!window.__soulPlaylists)return null;
+ var nameEl=detail.querySelector('h3');
+ return window.__soulPlaylists.list().find(function(x){return nameEl&&x.name===nameEl.textContent})||null;
+}
+function decorateDuo(){
+ var detail=$('soul-playlist-detail');
+ if(!detail||detail.hidden)return;
+ var pl=currentDetail();if(!pl)return;
+ var actions=detail.querySelector('.soul-playlist-actions');if(!actions)return;
+ var isDuo=!!duoMap()[pl.id]||/\(a dois\)$/i.test(pl.name);
+ if(!actions.querySelector('.v36-duo')){
+  var b=btn('soul-pl-btn v36-duo',isDuo?'↩ Enviar de volta':'👥 Playlist a dois',
+   isDuo?'Enviar a playlist de volta pra juntar as músicas':'Convidar alguém pra montar esta playlist a dois');
+  b.addEventListener('click',function(){
+   var fresh=currentDetail()||pl;
+   shareDuo(fresh,isDuo);
+  });
+  actions.appendChild(b);
+ }
+ if(isDuo&&!detail.querySelector('.v36-duo-note')){
+  var note=el('p','v36-note v36-duo-note','👥 Playlist a dois: adicione músicas com ＋ Playlist em qualquer música do app e toque em “Enviar de volta” pra juntar tudo sem repetir.');
+  detail.appendChild(note);
+ }
+}
+var plSection=$('soul-playlists');
+if(plSection&&window.MutationObserver)new MutationObserver(function(){decorateDuo()}).observe(plSection,{childList:true,subtree:true});
+decorateDuo();
+setTimeout(importDuoFromHash,600);
+
+window.__soulV36={version:36,alarm:alarm,saveAlarm:saveAlarm,checkAlarm:checkAlarm,fireAlarm:fireAlarm,
+ translateLine:translateLine,applyTranslation:applyTranslation,ptOn:ptOn,
+ encodeDuo:encodeDuo,decodeDuo:decodeDuo,shareDuo:shareDuo,importDuoFromHash:importDuoFromHash};
 })();
 </script>
 
