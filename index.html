@@ -552,7 +552,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v32</p>
+    <p class="soul-update-help-version">Versão do app: v33</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2849,7 +2849,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v32'));
+ card4.appendChild(el('p','v26-note','Versão do app: v33'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4022,8 +4022,12 @@ if(settingsEl&&window.MutationObserver)new MutationObserver(function(){placeApk(
 setInterval(refresh,1200);
 
 /* ===== 3. Nova versão sem fechar o app ===== */
-var CURRENT_VERSION=31,updateSeen=0,updateBanner=null,checking=false;
+var CURRENT_VERSION=33,updateSeen=0,updateBanner=null,checking=false;
+function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname}
+function updateSilenced(){try{return Math.max(Number(localStorage.getItem('soulUpdateDismissedV')||0),Number(localStorage.getItem('soulUpdateTriedV')||0))}catch(e){return 0}}
 function showUpdateBanner(version){
+ if(isNativeApp())return;
+ if(version<=CURRENT_VERSION||version<=updateSilenced())return;
  updateSeen=version;
  if(!updateBanner){
   updateBanner=el('div','v31-update-banner');updateBanner.id='v31-update-banner';
@@ -4036,7 +4040,7 @@ function showUpdateBanner(version){
   go.addEventListener('click',applyUpdate);
   var later=el('button','v31-update-later','✕');later.type='button';later.id='v31-update-later';
   later.setAttribute('aria-label','Atualizar depois');
-  later.addEventListener('click',function(){updateBanner.hidden=true});
+  later.addEventListener('click',function(){updateBanner.hidden=true;try{localStorage.setItem('soulUpdateDismissedV',String(updateSeen))}catch(e){}});
   updateBanner.append(tx,go,later);
   document.body.appendChild(updateBanner);
  }
@@ -4058,6 +4062,7 @@ async function applyUpdate(){
   }
   try{audio.pause()}catch(e){}
  }
+ try{localStorage.setItem('soulUpdateTriedV',String(updateSeen))}catch(e){}
  var go=$('v31-update-go');if(go){go.disabled=true;go.textContent='Atualizando…'}
  try{
   if('serviceWorker' in navigator){
@@ -4072,6 +4077,7 @@ async function applyUpdate(){
  try{location.reload()}catch(e){}
 }
 async function checkUpdate(){
+ if(isNativeApp())return;
  if(checking||document.hidden)return;
  checking=true;
  try{
@@ -4087,7 +4093,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 window.addEventListener('focus',checkUpdate);
 setInterval(checkUpdate,3*60*1000);
 setTimeout(checkUpdate,8000);
-window.__soulV31={version:31,isInApp:isInApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
+window.__soulV31={version:33,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
 })();
 </script>
 
@@ -4268,6 +4274,36 @@ new MutationObserver(function(){syncAll()}).observe(document.body,{attributes:tr
 syncAll();
 setInterval(function(){buildIconGrid();buildMeter();tickMeter()},700);
 window.__soulV32={version:32,modes:Object.keys(MODES),mode:mode,sceneIndex:sceneIndex,setScene:setScene,explode:explode,sync:syncAll};
+})();
+</script>
+
+<style id="soul-v33-style">
+/* v33: foco ativo só no ícone do topo — sem cartão/barra grande no Início */
+.v29-focus-bar{display:none!important}
+.v31-focus-slot{position:relative}
+.v33-focus-left{position:absolute;right:-6px;bottom:-7px;z-index:2;padding:1px 6px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:10px;font-weight:800;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none}
+.v33-focus-left[hidden]{display:none!important}
+</style>
+<script id="soul-v33-js">
+(function(){
+'use strict';
+if(window.__soulV33Ready)return;window.__soulV33Ready=true;
+function $(id){return document.getElementById(id)}
+function paintFocusBadge(){
+ var bar=$('v29-focus-bar');if(bar){bar.hidden=true;bar.style.display='none'}
+ var slot=$('v31-focus-slot');if(!slot)return;
+ var badge=$('v33-focus-left');
+ if(!badge){badge=document.createElement('span');badge.id='v33-focus-left';badge.className='v33-focus-left';badge.hidden=true;slot.appendChild(badge)}
+ var st=null;try{st=window.__soulV29?window.__soulV29.focusState():null}catch(e){}
+ if(st&&st.on&&st.endsAt){
+  var left=Math.max(0,Math.ceil((st.endsAt-Date.now())/1000));
+  badge.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  badge.hidden=false;
+ }else badge.hidden=true;
+}
+paintFocusBadge();
+setInterval(paintFocusBadge,700);
+window.__soulV33={version:33,paintFocusBadge:paintFocusBadge};
 })();
 </script>
 
