@@ -288,7 +288,7 @@ const particleCanvas=$('spirit-particles'),particleContext=particleCanvas.getCon
  const confirmWrap=document.getElementById('auth-confirm-wrap'),codeWrap=document.getElementById('auth-code-wrap'),submit=document.getElementById('auth-submit'),switcher=document.getElementById('auth-switch'),forgot=document.getElementById('auth-forgot'),back=document.getElementById('auth-back'),resend=document.getElementById('auth-resend'),message=document.getElementById('auth-message');
  const SESSION_POINTER='soulSoundSupabaseActiveSessionV1',SESSION_PREFIX='soulSoundSupabaseSessionV1:',FAVORITES_PREFIX='soulSoundFavoritesV1:';
 const FAVORITE_EMAIL_SHA256='';
- let mode='login',busy=false,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?(location.hash==='#playlists'?'#playlists':location.hash):desiredView==='settings'?'#configuracoes':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
+ let mode='login',busy=false,authOp=0,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?(location.hash==='#playlists'?'#playlists':location.hash):desiredView==='settings'?'#configuracoes':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
  const announce=(text,kind='')=>{message.textContent=String(text||'');if(kind)message.dataset.kind=kind;else delete message.dataset.kind};const fieldErrors={email:document.getElementById('auth-email-error'),password:document.getElementById('auth-password-error'),confirm:document.getElementById('auth-confirm-error'),code:document.getElementById('auth-code-error')};const fieldInputs={email:emailInput,password:passInput,confirm:confirmInput,code:codeInput};function clearFieldErrors(){Object.values(fieldErrors).forEach(el=>{if(el)el.textContent=''});Object.values(fieldInputs).forEach(el=>el.removeAttribute('aria-invalid'))}function showFieldError(field,text){clearFieldErrors();const el=fieldErrors[field],input=fieldInputs[field];if(el)el.textContent=text;if(input){input.setAttribute('aria-invalid','true');input.focus()}}Object.entries(fieldInputs).forEach(([field,input])=>input.addEventListener('input',()=>{if(fieldErrors[field])fieldErrors[field].textContent='';input.removeAttribute('aria-invalid')}));[['auth-password-toggle',passInput],['auth-confirm-toggle',confirmInput]].forEach(([id,input])=>{const btn=document.getElementById(id);btn.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Ocultar senha':'Mostrar senha';btn.setAttribute('aria-pressed',String(show));input.focus()})});
  const config=window.SOUL_SOUND_SUPABASE_CONFIG&&typeof window.SOUL_SOUND_SUPABASE_CONFIG==='object'?window.SOUL_SOUND_SUPABASE_CONFIG:{};
  function configured(){try{const u=new URL(config.url),key=config.anonKey;if(u.protocol!=='https:'||!u.hostname.includes('.')||u.username||u.password||u.port||typeof key!=='string'||key.length<20||/placeholder|replace.me|your[-_ ]?(project|anon)|sb_secret_|service[_-]?role/i.test(key))return false;const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}return true}catch{return false}}
@@ -296,13 +296,32 @@ const FAVORITE_EMAIL_SHA256='';
  function local(){try{const s=window.localStorage,k='__soul_sound_storage_check__';s.setItem(k,'1');s.removeItem(k);return s}catch{throw Error('Este navegador não está salvando dados no aparelho, então o login não funciona aqui. Você pode ouvir como visitante.')}}
  function validEmail(email){return email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)}
  function formatError(data,status){const code=data?.msg||data?.message||data?.error_description||data?.error||('HTTP '+status);if(/email_not_confirmed/i.test(code))return 'Confirme seu email com o código antes de entrar.';if(/invalid login credentials/i.test(code))return 'Email ou senha inválidos.';if(/token has expired|otp_expired|invalid.*token|token.*invalid/i.test(code))return 'O código expirou ou está incorreto. Solicite um novo código.';if(/already registered|user already registered/i.test(code))return 'Este email já tem cadastro. Entre ou solicite outro código.';return 'Não foi possível concluir. Confira os dados e tente de novo.'}
+ const AUTH_TIMEOUT_DEFAULT=12000;
+ function authTimeoutMs(){const v=Number(window.SOUL_SOUND_AUTH_TIMEOUT_MS);return Number.isFinite(v)&&v>=200?Math.min(v,60000):AUTH_TIMEOUT_DEFAULT}
  async function request(path,{method='GET',body=null,accessToken=null}={}){
   if(!configured())throw Error('O login está temporariamente indisponível. Você pode ouvir como visitante.');
   const headers={'apikey':config.anonKey,'Accept':'application/json'};if(body!==null)headers['Content-Type']='application/json';if(accessToken)headers.Authorization='Bearer '+accessToken;
-  let response;try{response=await fetch(apiBase()+path,{method,headers,body:body===null?undefined:JSON.stringify(body),mode:'cors',credentials:'omit',cache:'no-store'})}catch{throw Error('Não foi possível conectar. Verifique sua internet e tente de novo.')}
-  let data=null;try{data=await response.json()}catch{}
-  if(!response.ok)throw Error(formatError(data,response.status));return data||{};
+  const ms=authTimeoutMs();let controller=null;try{controller=new AbortController()}catch{}
+  let timer=null;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{try{controller&&controller.abort()}catch{}reject(Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.'))},ms)});
+  const work=(async()=>{
+   let response;try{response=await fetch(apiBase()+path,{method,headers,body:body===null?undefined:JSON.stringify(body),mode:'cors',credentials:'omit',cache:'no-store',signal:controller?controller.signal:undefined})}catch(error){if(error&&error.name==='AbortError')throw Error('Demorou demais e o servidor não respondeu. Confira sua internet e tente de novo — ou ouça como visitante.');throw Error('Não foi possível conectar. Verifique sua internet e tente de novo.')}
+   let data=null;try{data=await response.json()}catch{}
+   if(!response.ok)throw Error(formatError(data,response.status));return data||{};
+  })();
+  try{return await Promise.race([work,timeout])}finally{clearTimeout(timer)}
  }
+ const MODE_LABELS={login:'Entrar',signup:'Criar conta e enviar código',verify:'Confirmar código',recoveryRequest:'Enviar código de recuperação',recoveryOtp:'Confirmar código',recoveryReset:'Atualizar senha'};
+ const MODE_BUSY_LABELS={login:'Entrando…',signup:'Criando conta…',verify:'Confirmando código…',recoveryRequest:'Enviando código…',recoveryOtp:'Confirmando código…',recoveryReset:'Atualizando senha…'};
+ function setBusy(on){
+  busy=on;form.classList.toggle('auth-busy',on);form.setAttribute('aria-busy',String(on));
+  submit.disabled=on||!configured();
+  submit.textContent=on?(MODE_BUSY_LABELS[mode]||'Conectando…'):(MODE_LABELS[mode]||'Entrar');
+  switcher.disabled=!configured();forgot.disabled=!configured();resend.disabled=on||!configured();
+  /* Voltar e visitante NUNCA travam: cancelar e sempre possivel. */
+  back.disabled=false;guestButton.disabled=false;
+ }
+ function cancelBusy(){authOp++;if(busy)setBusy(false)}
  let exclusiveClient = null;
 let exclusiveGeneration = 0;
 let exclusiveAuthListeners = [];
@@ -487,29 +506,29 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
   passInput.hidden=codeMode||recoveryRequest;document.getElementById('auth-confirm').required=signup||recoveryReset;
   document.getElementById('auth-password-wrap').firstChild.textContent=recoveryReset?'Nova senha':signup?'Senha':'Senha';
   document.getElementById('auth-confirm-wrap').firstChild.textContent=recoveryReset?'Confirme a nova senha': 'Confirme a senha';
-  switcher.hidden=!(next==='login'||signup);switcher.textContent=signup?'Já tenho conta':'Criar conta';forgot.hidden=next!=='login';back.hidden=next==='login';document.getElementById('auth-password-hint').hidden=!(signup||recoveryReset);guestButton.hidden=next!=='login';
+  switcher.hidden=!(next==='login'||signup);switcher.textContent=signup?'Já tenho conta':'Criar conta';forgot.hidden=next!=='login';back.hidden=next==='login';document.getElementById('auth-password-hint').hidden=!(signup||recoveryReset);guestButton.hidden=false;
   resend.hidden=!(signupVerify||recoveryOtp);
   const titles={login:'Entre no seu universo',signup:'Crie sua conta',verify:'Confirme seu email',recoveryRequest:'Recupere sua senha',recoveryOtp:'Verifique seu email',recoveryReset:'Defina uma nova senha'};
   const descriptions={login:'Ouça músicas abertas e monte seu universo sonoro. Sem conta você já ouve e cria playlists neste aparelho. Login é opcional.',signup:'Crie sua conta para salvar favoritos e playlists. Depois confirme o código enviado por email.',verify:'Digite o código numérico recebido no email '+pendingEmail+'.',recoveryRequest:'Informe o email da sua conta. Se ela puder ser recuperada, enviaremos um código.',recoveryOtp:'Digite o código numérico de recuperação enviado para '+pendingEmail+'.',recoveryReset:'Código confirmado. Escolha uma nova senha para sua conta.'};
   document.getElementById('auth-title').textContent=titles[next];document.getElementById('auth-description').textContent=descriptions[next];
   passInput.autocomplete=signup||recoveryReset?'new-password':'current-password';
-  submit.textContent=signup?'Criar conta e enviar código':signupVerify||recoveryOtp?'Confirmar código':recoveryRequest?'Enviar código de recuperação':recoveryReset?'Atualizar senha':'Entrar';
+  if(!busy){submit.textContent=MODE_LABELS[next]||'Entrar';submit.disabled=!configured()}
   emailInput.value=(signupVerify||recoveryOtp||recoveryReset)?pendingEmail:'';
   const focusTarget=codeMode?codeInput:recoveryReset?passInput:emailInput;focusTarget.focus();
  }
  function showLogin(text=''){window.__soulAuthResolved=true;recoverySession=null;favoriteUser=false;guestMode=false;gate.hidden=false;gate.setAttribute('aria-hidden','false');gate.inert=false;shell.hidden=true;shell.setAttribute('aria-hidden','true');shell.inert=true;document.getElementById('auth-account').hidden=true;var __l2=document.getElementById('auth-account-email');__l2.textContent='';delete __l2.dataset.email;setMode('login');announce(text);document.getElementById('auth-config-warning').dataset.configured=String(configured());if(!configured()){announce('O login está temporariamente indisponível, mas você pode ouvir agora como visitante.');submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}else{submit.disabled=false;switcher.disabled=false;forgot.disabled=false;resend.disabled=false}}
- async function submitSignup(email,password){const result=await request('/signup',{method:'POST',body:{email,password}});pendingEmail=email;try{sessionStorage.setItem('soulSoundPendingSignupEmailV1',email)}catch{}setMode('verify');announce(result?.user?.identities?.length===0?'Este email já está cadastrado. Entre ou solicite outro código.':'Enviamos um código numérico ao email. Digite-o para confirmar o cadastro.');}
- async function submitVerify(email,code){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'signup'}});const user=result.user||result.session?.user;if(!isVerified(user,email)||!result.access_token||!result.refresh_token)throw Error('O código não confirmou o email ou o servidor não retornou uma sessão confirmada.');saveSession(result,user,email);announce('Email confirmado. Bem-vindo(a) ao Soul Sound!');await showApp(user)}
- async function submitLogin(email,password){const result=await request('/token?grant_type=password',{method:'POST',body:{email,password}});if(!result.access_token||!result.refresh_token)throw Error('Login sem sessão válida foi recusado.');const user=await request('/user',{accessToken:result.access_token});if(!isVerified(user,email))throw Error('Email ainda não confirmado. Use o código enviado antes de entrar.');saveSession(result,user,email);await showApp(user)}
- async function requestRecovery(email){await request('/recover',{method:'POST',body:{email}});pendingEmail=email;setMode('recoveryOtp');announce('Se houver uma conta elegível para recuperação, um código numérico será enviado para esse email.')}
- async function verifyRecovery(email,code){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'recovery'}});const user=result.user||result.session?.user;if(!result.access_token||!result.refresh_token||!isVerified(user,email))throw Error('O código não confirmou uma recuperação válida. Solicite outro código e tente novamente.');recoverySession={access_token:result.access_token,refresh_token:result.refresh_token,userId:user.id,email:user.email};pendingEmail=email;setMode('recoveryReset');announce('Código confirmado. Agora defina sua nova senha.')}
- async function updateRecoveredPassword(email,password){if(!recoverySession||recoverySession.email.toLowerCase()!==email.toLowerCase())throw Error('A verificação expirou. Volte e solicite um novo código.');const updated=await request('/user',{method:'PUT',body:{password},accessToken:recoverySession.access_token});if(!updated||updated.id!==recoverySession.userId||String(updated.email||'').toLowerCase()!==email.toLowerCase())throw Error('A senha não foi atualizada para a conta esperada. Entre novamente.');const session={access_token:recoverySession.access_token,refresh_token:recoverySession.refresh_token};recoverySession=null;saveSession(session,updated,email);await showApp(updated)}
+ async function submitSignup(email,password,op){const result=await request('/signup',{method:'POST',body:{email,password}});if(op!==authOp)return;pendingEmail=email;try{sessionStorage.setItem('soulSoundPendingSignupEmailV1',email)}catch{}setMode('verify');announce(result?.user?.identities?.length===0?'Este email já está cadastrado. Entre ou solicite outro código.':'Enviamos um código numérico ao email. Digite-o para confirmar o cadastro.');}
+ async function submitVerify(email,code,op){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'signup'}});if(op!==authOp)return;const user=result.user||result.session?.user;if(!isVerified(user,email)||!result.access_token||!result.refresh_token)throw Error('O código não confirmou o email ou o servidor não retornou uma sessão confirmada.');saveSession(result,user,email);announce('Email confirmado. Bem-vindo(a) ao Soul Sound!');await showApp(user)}
+ async function submitLogin(email,password,op){const result=await request('/token?grant_type=password',{method:'POST',body:{email,password}});if(op!==authOp)return;if(!result.access_token||!result.refresh_token)throw Error('Login sem sessão válida foi recusado.');const user=await request('/user',{accessToken:result.access_token});if(op!==authOp)return;if(!isVerified(user,email))throw Error('Email ainda não confirmado. Use o código enviado antes de entrar.');saveSession(result,user,email);await showApp(user)}
+ async function requestRecovery(email,op){await request('/recover',{method:'POST',body:{email}});if(op!==authOp)return;pendingEmail=email;setMode('recoveryOtp');announce('Se houver uma conta elegível para recuperação, um código numérico será enviado para esse email.')}
+ async function verifyRecovery(email,code,op){const result=await request('/verify',{method:'POST',body:{email,token:code,type:'recovery'}});if(op!==authOp)return;const user=result.user||result.session?.user;if(!result.access_token||!result.refresh_token||!isVerified(user,email))throw Error('O código não confirmou uma recuperação válida. Solicite outro código e tente novamente.');recoverySession={access_token:result.access_token,refresh_token:result.refresh_token,userId:user.id,email:user.email};pendingEmail=email;setMode('recoveryReset');announce('Código confirmado. Agora defina sua nova senha.')}
+ async function updateRecoveredPassword(email,password,op){if(!recoverySession||recoverySession.email.toLowerCase()!==email.toLowerCase())throw Error('A verificação expirou. Volte e solicite um novo código.');const updated=await request('/user',{method:'PUT',body:{password},accessToken:recoverySession.access_token});if(op!==authOp)return;if(!updated||updated.id!==recoverySession.userId||String(updated.email||'').toLowerCase()!==email.toLowerCase())throw Error('A senha não foi atualizada para a conta esperada. Entre novamente.');const session={access_token:recoverySession.access_token,refresh_token:recoverySession.refresh_token};recoverySession=null;saveSession(session,updated,email);await showApp(updated)}
 
- form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!configured())return;busy=true;submit.disabled=true;const email=(mode==='verify'||mode==='recoveryOtp'||mode==='recoveryReset'?pendingEmail:emailInput.value.trim()).toLowerCase(),password=passInput.value,confirm=confirmInput.value,code=codeInput.value.trim();try{local();if(!validEmail(email))throw Error('Informe um email válido.');if(mode==='signup'){if(password.length<8||password.length>128)throw Error('A senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await submitSignup(email,password)}else if(mode==='verify'||mode==='recoveryOtp'){if(!/^\d{6,8}$/.test(code))throw Error('Digite o código numérico de 6 a 8 dígitos.');if(mode==='verify')await submitVerify(email,code);else await verifyRecovery(email,code)}else if(mode==='recoveryRequest'){await requestRecovery(email)}else if(mode==='recoveryReset'){if(password.length<8||password.length>128)throw Error('A nova senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await updateRecoveredPassword(email,password)}else{if(password.length<1||password.length>128)throw Error('Informe sua senha.');await submitLogin(email,password)}}catch(error){const msg=error.message||'Não foi possível concluir. Tente de novo.';announce(msg,'error');if(/email válido/i.test(msg))showFieldError('email',msg);else if(/senhas não coincidem/i.test(msg))showFieldError('confirm',msg);else if(/senha/i.test(msg))showFieldError('password',msg);else if(/código/i.test(msg))showFieldError('code',msg)}finally{passInput.value='';confirmInput.value='';codeInput.value='';busy=false;submit.disabled=!configured()}});
- switcher.addEventListener('click',()=>{if(mode==='signup'){pendingEmail='';setMode('login')}else{setMode('signup');history.pushState({authMode:'signup'},'','#criar-conta')}});
- forgot.addEventListener('click',()=>{pendingEmail=emailInput.value.trim().toLowerCase();setMode('recoveryRequest');emailInput.value=pendingEmail;history.pushState({authMode:'recoveryRequest'},'','#recuperar-senha')});
- back.addEventListener('click',()=>{recoverySession=null;pendingEmail='';setMode('login');history.replaceState({soulSoundView:desiredView},'',desiredHash)});guestButton.addEventListener('click',enterAsGuest);
- resend.addEventListener('click',async()=>{if(busy||!pendingEmail)return;busy=true;resend.disabled=true;try{const type=mode==='recoveryOtp'?'recovery':'signup';await request('/resend',{method:'POST',body:{type,email:pendingEmail}});announce('Se a solicitação puder receber um código, enviaremos uma nova mensagem.')}catch(error){announce(error.message)}finally{busy=false;resend.disabled=false}});
+ form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!configured())return;const op=++authOp;setBusy(true);announce('Conectando… só um instante.');const email=(mode==='verify'||mode==='recoveryOtp'||mode==='recoveryReset'?pendingEmail:emailInput.value.trim()).toLowerCase(),password=passInput.value,confirm=confirmInput.value,code=codeInput.value.trim();try{local();if(!validEmail(email))throw Error('Informe um email válido.');if(mode==='signup'){if(password.length<8||password.length>128)throw Error('A senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await submitSignup(email,password,op)}else if(mode==='verify'||mode==='recoveryOtp'){if(!/^\d{6,8}$/.test(code))throw Error('Digite o código numérico de 6 a 8 dígitos.');if(mode==='verify')await submitVerify(email,code,op);else await verifyRecovery(email,code,op)}else if(mode==='recoveryRequest'){await requestRecovery(email,op)}else if(mode==='recoveryReset'){if(password.length<8||password.length>128)throw Error('A nova senha deve ter entre 8 e 128 caracteres.');if(password!==confirm)throw Error('As senhas não coincidem.');await updateRecoveredPassword(email,password,op)}else{if(password.length<1||password.length>128)throw Error('Informe sua senha.');await submitLogin(email,password,op)}}catch(error){if(op!==authOp)return;const msg=error.message||'Não foi possível concluir. Tente de novo.';announce(msg,'error');if(/email válido/i.test(msg))showFieldError('email',msg);else if(/senhas não coincidem/i.test(msg))showFieldError('confirm',msg);else if(/senha/i.test(msg))showFieldError('password',msg);else if(/código/i.test(msg))showFieldError('code',msg)}finally{if(op===authOp){passInput.value='';confirmInput.value='';codeInput.value='';setBusy(false);if(gate.hidden)announce('')}}});
+ switcher.addEventListener('click',()=>{cancelBusy();if(mode==='signup'){pendingEmail='';setMode('login')}else{setMode('signup');history.pushState({authMode:'signup'},'','#criar-conta')}});
+ forgot.addEventListener('click',()=>{cancelBusy();pendingEmail=emailInput.value.trim().toLowerCase();setMode('recoveryRequest');emailInput.value=pendingEmail;history.pushState({authMode:'recoveryRequest'},'','#recuperar-senha')});
+ back.addEventListener('click',()=>{cancelBusy();recoverySession=null;pendingEmail='';setMode('login');history.replaceState({soulSoundView:desiredView},'',desiredHash)});guestButton.addEventListener('click',()=>{cancelBusy();enterAsGuest()});
+ resend.addEventListener('click',async()=>{if(busy||!pendingEmail)return;const op=++authOp;const oldText=resend.textContent;setBusy(true);resend.disabled=true;resend.textContent='Reenviando…';announce('Conectando… só um instante.');try{const type=mode==='recoveryOtp'?'recovery':'signup';await request('/resend',{method:'POST',body:{type,email:pendingEmail}});if(op!==authOp)return;announce('Se a solicitação puder receber um código, enviaremos uma nova mensagem.')}catch(error){if(op===authOp)announce(error.message,'error')}finally{if(op===authOp){resend.textContent=oldText;setBusy(false)}}});
  async function logout(){if(guestMode){showLogin('Você estava ouvindo como visitante. Entre ou crie uma conta para salvar favoritos e playlists.');return}const old=currentSession;clearCurrentSession();try{const a=document.getElementById('audio');if(a){a.pause();a.removeAttribute('src');a.load()}}catch{}showLogin('Sessão encerrada.');if(old?.access_token){try{await request('/logout',{method:'POST',accessToken:old.access_token})}catch{}}}
  document.getElementById('auth-logout').addEventListener('click',logout);
 
@@ -517,14 +536,14 @@ function isVerified(user,expectedEmail=''){return Boolean(user&&typeof user.id==
  function favoritesKey(user){return FAVORITES_PREFIX+encodeURIComponent(user.id)}
  function readFavorites(user){try{const raw=local().getItem(favoritesKey(user));if(!raw)return [];const value=JSON.parse(raw);return Array.isArray(value)?value.filter(t=>t&&typeof t.url==='string'&&typeof t.title==='string'):[]}catch{return []}}
  function writeFavorites(user,tracks){local().setItem(favoritesKey(user),JSON.stringify(tracks));try{window.__soulFavSync&&window.__soulFavSync(user,tracks)}catch(e){}}
- async function setupFavoritesForUser(user){const panel=document.getElementById('favorites-panel');favoriteUser=false;panel.hidden=true;try{const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(user.email||'').toLowerCase())),hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(currentUser?.id!==user.id)return;favoriteUser=true; /* v21: favoritos para qualquer conta logada */panel.hidden=!favoriteUser;if(favoriteUser){renderFavorites();try{window.__soulFavPull&&window.__soulFavPull(user,readFavorites,writeFavorites,renderFavorites)}catch(e){}}}catch{panel.hidden=true}}
+ async function setupFavoritesForUser(user){const panel=document.getElementById('favorites-panel');favoriteUser=false;panel.hidden=true;try{const digest=await Promise.race([crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(user.email||'').toLowerCase())),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),2500))]),hash=[...new Uint8Array(digest)].map(byte=>byte.toString(16).padStart(2,'0')).join('');if(currentUser?.id!==user.id)return;favoriteUser=true; /* v21: favoritos para qualquer conta logada */panel.hidden=!favoriteUser;if(favoriteUser){renderFavorites();try{window.__soulFavPull&&window.__soulFavPull(user,readFavorites,writeFavorites,renderFavorites)}catch(e){}}}catch{panel.hidden=true}}
  function safeText(el,text){el.textContent=String(text||'')}
  function removeFavorite(index){if(!currentUser||!favoriteUser)return;const items=readFavorites(currentUser);items.splice(index,1);writeFavorites(currentUser,items);renderFavorites()}
  function addFavorite(track){if(!currentUser||!favoriteUser||!track)return;const items=readFavorites(currentUser);if(items.some(x=>x.url===track.url)){announce('Essa faixa já está em musicas favoritas.');return}items.push({title:String(track.title||'Áudio Audius').slice(0,300),creator:String(track.creator||'').slice(0,300),source:String(track.source||track.provider||'Audius').slice(0,120),url:String(track.url),foreign_landing_url:String(track.foreign_landing_url||''),license:String(track.license||''),license_version:String(track.license_version||''),license_url:String(track.license_url||''),category:String(track.category||''),duration:track.duration||null,filetype:String(track.filetype||'')});writeFavorites(currentUser,items);renderFavorites();announce('Faixa adicionada à playlist musicas favoritas.')}
  function renderFavorites(){const panel=document.getElementById('favorites-panel'),list=document.getElementById('favorites-list'),empty=document.getElementById('favorites-empty');if(!currentUser||!favoriteUser)return;panel.hidden=false;list.replaceChildren();const tracks=readFavorites(currentUser);empty.hidden=tracks.length>0;tracks.forEach((track,index)=>{const card=document.createElement('article');card.className='audius-result';const title=document.createElement('strong');safeText(title,track.title);const meta=document.createElement('small');safeText(meta,(track.creator||'Autoria não informada')+' · '+(track.source||'Audius'));const play=document.createElement('button');play.type='button';play.className='audius-play';play.textContent='▶ Tocar do Audius';play.addEventListener('click',()=>{if(window.soulSoundPlayer?.playTrack)window.soulSoundPlayer.playTrack(track);else announce('O reprodutor Audius ainda não está pronto.')});const remove=document.createElement('button');remove.type='button';remove.className='favorite-remove';remove.textContent='Remover';remove.addEventListener('click',()=>removeFavorite(index));card.append(title,meta,play,remove);list.append(card)})}
  document.getElementById('audius-results').addEventListener('click',event=>{const button=event.target.closest('.favorite-add');if(!button)return;const index=Number(button.dataset.trackIndex),tracks=window.soulSoundPlayer?.getTracks?.()||[];if(Number.isInteger(index)&&tracks[index])addFavorite(tracks[index])});
  const results=document.getElementById('audius-results');new MutationObserver(()=>{if(!currentUser||!favoriteUser)return;[...results.querySelectorAll('.audius-result')].forEach((card,index)=>{if(card.querySelector('.favorite-add'))return;const button=document.createElement('button');button.type='button';button.className='favorite-add';button.dataset.trackIndex=String(index);button.textContent='＋ Adicionar à playlist';card.append(button)})}).observe(results,{childList:true,subtree:true});
- window.addEventListener('popstate',()=>{if(currentUser||guestMode||gate.hidden)return;if(mode!=='login'){recoverySession=null;pendingEmail='';setMode('login')}});
+ window.addEventListener('popstate',()=>{if(currentUser||guestMode||gate.hidden)return;if(mode!=='login'){cancelBusy();recoverySession=null;pendingEmail='';setMode('login')}});
  window.addEventListener('pageshow',()=>{if(!currentUser&&!guestMode&&!gate.hidden&&mode==='login')showLogin(message.textContent)});
  document.getElementById('auth-config-warning').dataset.configured=String(configured());
  try{local();}catch(error){announce(error.message);submit.disabled=true;switcher.disabled=true;forgot.disabled=true;resend.disabled=true}
@@ -552,7 +571,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v37</p>
+    <p class="soul-update-help-version">Versão do app: v38</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2849,7 +2868,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v37'));
+ card4.appendChild(el('p','v26-note','Versão do app: v38'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4043,7 +4062,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=37,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=38,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
@@ -4177,7 +4196,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v37. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v38. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4742,7 +4761,7 @@ function profileName(){try{var p=JSON.parse(localStorage.getItem('soulSoundProfi
 function paintAccount(){
  var label=$('auth-account-email');if(!label)return;
  var raw=label.dataset.email||label.textContent||'';
- if(raw.indexOf('@')>0){label.dataset.email=raw.trim().toLowerCase();var name=profileName()||'Minha conta';if(label.textContent!==name)label.textContent=name}
+ if(raw.indexOf('@')>0){var em=raw.trim().toLowerCase();if(label.dataset.email!==em)label.dataset.email=em;var name=profileName()||'Minha conta';if(label.textContent!==name)label.textContent=name}
  document.querySelectorAll('.v26-note').forEach(function(n){
   if(/^Conta:\s*\S+@\S+/.test(n.textContent))n.textContent='Conta: '+(profileName()||'Minha conta');
  });
@@ -5190,4 +5209,106 @@ window.__soulV36={version:36,alarm:alarm,saveAlarm:saveAlarm,checkAlarm:checkAla
 })();
 </script>
 
+
+<style id="soul-v38-style">
+/* v38: conta nunca trava (loading visivel) + Inicio organizado */
+#auth-form.auth-busy .auth-submit{opacity:.85;cursor:wait}
+#auth-form.auth-busy .auth-submit:after{content:"";display:inline-block;width:16px;height:16px;margin-left:10px;vertical-align:-3px;border-radius:50%;border:2px solid rgba(30,16,51,.35);border-top-color:#1e1033;animation:v38-spin .7s linear infinite}
+@keyframes v38-spin{to{transform:rotate(360deg)}}
+.auth-submit:disabled{cursor:wait}
+#auth-guest{margin-bottom:2px}
+@media(prefers-reduced-motion:reduce){#auth-form.auth-busy .auth-submit:after{animation:none}}
+/* Inicio: respiro, contraste e menos poluicao */
+.v26-home{padding-bottom:8px}
+.v26-home .v26-topbar{position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(180deg,rgba(13,10,20,.96),rgba(13,10,20,.82));backdrop-filter:blur(6px)}
+.v26-home h1{font-size:clamp(27px,7vw,38px);margin:12px 0 4px;color:#fff}
+.v26-home .v26-sub{color:#ddd2f2;font-size:14.5px;line-height:1.5;margin-bottom:6px}
+.v26-home h2{font-size:20px;margin:26px 0 12px;color:#fff!important;display:flex;align-items:center;gap:10px}
+.v26-home h2:before{content:"";width:4px;height:20px;border-radius:99px;background:linear-gradient(180deg,#a78bfa,#db2777);flex:none}
+body.v30-special .v26-home h2:before{background:linear-gradient(180deg,#c084fc,#f472b6)}
+.v26-shortcut{border:1px solid #3b2d5c;background:linear-gradient(140deg,#2a1f45,#1d1530)}
+.v26-shortcut small{color:#d8ccf2}
+.v26-row{background:rgba(36,26,61,.45);margin-bottom:6px}
+.v26-row small{color:#d8ccf2}
+.v26-empty{color:#ddd2f2;background:rgba(36,26,61,.4);border:1px dashed #4c3a6e;border-radius:14px;padding:14px 16px}
+.v38-hide-empty{display:none!important}
+.v36-card{border-radius:18px}
+.v38-alarm-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.v38-alarm-head h2{margin:0!important}
+.v38-alarm-toggle{min-height:48px;border:1px solid #5b4a7d;background:#2a1f45;color:#f7f3ff;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;flex:none}
+.v38-alarm-body[hidden]{display:none!important}
+.v38-alarm-summary{color:#ddd2f2;margin:8px 0 0;line-height:1.5}
+.v29-month.v38-month-empty .v29-month-grid{display:none}
+.v29-stat strong{color:#fff;overflow-wrap:anywhere}
+</style>
+<script id="soul-v38-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function tidyHome(){
+ var home=$('home-view');if(!home||home.hidden)return;
+ /* secoes vazias de historico/favoritos nao poluem o Inicio */
+ home.querySelectorAll('h2').forEach(function(h){
+  var t=h.textContent.trim();
+  if(t!=='Ouvir de novo'&&t!=='Favoritos')return;
+  var next=h.nextElementSibling;
+  var empty=next&&next.classList&&next.classList.contains('v26-empty');
+  h.classList.toggle('v38-hide-empty',!!empty);
+  if(next)next.classList.toggle('v38-hide-empty',!!empty);
+ });
+ /* seu mes zerado vira uma linha so */
+ var month=$('v29-month');
+ if(month){
+  var grid=month.querySelector('.v29-month-grid');
+  var zero=grid&&/Minutos ouvidos\s*0/.test(grid.textContent)&&/Dias ouvindo\s*0/.test(grid.textContent);
+  month.classList.toggle('v38-month-empty',!!zero);
+ }
+ /* despertador compacto: resumo + Ajustar (abre sozinho se ligado) */
+ var card=$('v36-alarm-card');
+ if(card&&!card.dataset.v38){
+  card.dataset.v38='1';
+  var title=card.querySelector('h2');
+  var body=document.createElement('div');body.className='v38-alarm-body';body.id='v38-alarm-body';
+  var kids=[].slice.call(card.children).filter(function(n){return n!==title});
+  kids.forEach(function(n){body.appendChild(n)});
+  var head=document.createElement('div');head.className='v38-alarm-head';
+  var btn=document.createElement('button');btn.type='button';btn.className='v38-alarm-toggle';btn.id='v38-alarm-toggle';
+  btn.setAttribute('aria-controls','v38-alarm-body');
+  var summary=document.createElement('p');summary.className='v38-alarm-summary';summary.id='v38-alarm-summary';
+  function paint(){
+   var on=false;try{var a=JSON.parse(localStorage.getItem('soulSoundAlarmV1')||'{}');on=!!a.on;
+    summary.textContent=on?('⏰ Ligado pra '+(a.time||'07:00')+'. Toque em Ajustar pra mudar.'):'Acorde com sua playlist ou favoritos.';
+   }catch(e){summary.textContent='Acorde com sua playlist ou favoritos.'}
+   summary.hidden=!body.hidden;
+   btn.textContent=body.hidden?'Ajustar':'Fechar';
+   btn.setAttribute('aria-expanded',String(!body.hidden));
+  }
+  var startOn=false;try{startOn=!!JSON.parse(localStorage.getItem('soulSoundAlarmV1')||'{}').on}catch(e){}
+  body.hidden=!startOn;
+  btn.addEventListener('click',function(){body.hidden=!body.hidden;paint()});
+  card.addEventListener('click',function(){setTimeout(paint,30)});
+  if(title){card.insertBefore(head,title);head.append(title,btn)}else{head.append(btn);card.prepend(head)}
+  card.append(summary,body);
+  paint();
+ }
+ /* ordem calma: musica primeiro; despertador e seu mes por ultimo */
+ if(card&&month&&card.parentNode===home&&month.parentNode===home){
+  if(!(home.lastElementChild===month&&month.previousElementSibling===card)){
+   home.appendChild(card);home.appendChild(month);
+  }
+ }else if(card&&card.parentNode===home&&home.lastElementChild!==card)home.appendChild(card);
+ else if(month&&month.parentNode===home&&home.lastElementChild!==month)home.appendChild(month);
+}
+var home=$('home-view');
+if(home&&window.MutationObserver){
+ var scheduled=false;
+ new MutationObserver(function(){
+  if(scheduled)return;scheduled=true;
+  setTimeout(function(){scheduled=false;tidyHome()},60);
+ }).observe(home,{childList:true});
+}
+tidyHome();
+window.__soulV38={version:38,tidyHome:tidyHome};
+})();
+</script>
 </body></html>
