@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v49</p>
+    <p class="soul-update-help-version">Versão do app: v50</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v49'));
+ card4.appendChild(el('p','v26-note','Versão do app: v50'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4117,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=49,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=50,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4258,7 +4258,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v49. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v50. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4287,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:49,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:50,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -7002,14 +7002,23 @@ function ensurePanel(){
   meter.insertAdjacentElement('afterend',chip);
  }
 }
+var paintSig='';
+function setTextIf(node,value){if(node&&node.textContent!==value)node.textContent=value}
 function paint(){
  ensurePanel();
  var m=mode(),r=rankFor(minutesOf()),s=state();
- var ico=$('v49-rank-ico');if(ico)ico.textContent=m.glyph;
- var name=$('v49-rank-name');if(name)name.textContent=m.glyph+' '+r.name+' · '+r.minutes+' min neste modo';
+ /* v50: assinatura — paint repetido (observer de classe/tema) nao reescreve o DOM.
+    Reescrever missoes/combo a cada mutacao alimentava os observers do player
+    e travava a troca de modo no Galaxy. */
+ var sig=[modeId(),r.minutes,combo,s.autoScene?1:0,s.mission.date,s.mission.listen,s.mission.fav,s.mission.skill,s.mission.rewarded?1:0,
+  $('v49-panel')?1:0,$('v49-rank-chip')?1:0].join('|');
+ if(sig===paintSig)return;
+ paintSig=sig;
+ var ico=$('v49-rank-ico');setTextIf(ico,m.glyph);
+ var name=$('v49-rank-name');setTextIf(name,m.glyph+' '+r.name+' · '+r.minutes+' min neste modo');
  var next=$('v49-rank-next');
- if(next)next.textContent=r.nextAt==null?'Rank máximo alcançado 👑':'Faltam '+(r.nextAt-r.minutes)+' min pra virar '+r.nextName;
- var fill=$('v49-xp-fill');if(fill)fill.style.width=r.pct+'%';
+ setTextIf(next,r.nextAt==null?'Rank máximo alcançado 👑':'Faltam '+(r.nextAt-r.minutes)+' min pra virar '+r.nextName);
+ var fill=$('v49-xp-fill');if(fill&&fill.style.width!==r.pct+'%')fill.style.width=r.pct+'%';
  var list=$('v49-missions');
  if(list){
   list.replaceChildren();
@@ -7022,12 +7031,15 @@ function paint(){
  }
  var badge=$('v49-badge');if(badge)badge.classList.toggle('show',!!s.mission.rewarded);
  var comboEl=$('v49-combo');
- if(comboEl)comboEl.innerHTML='Combo de habilidade: <b>'+combo+'/3</b> pra forma final <b></b>';
- if(comboEl&&comboEl.querySelector('b:last-child'))comboEl.querySelector('b:last-child').textContent=m.final;
- var sw=$('v49-auto-scene');if(sw)sw.setAttribute('aria-checked',String(!!s.autoScene));
+ if(comboEl&&comboEl.dataset.v49Combo!==combo+'|'+m.final){
+  comboEl.dataset.v49Combo=combo+'|'+m.final;
+  comboEl.innerHTML='Combo de habilidade: <b>'+combo+'/3</b> pra forma final <b></b>';
+  var lastB=comboEl.querySelector('b:last-child');if(lastB)lastB.textContent=m.final;
+ }
+ var sw=$('v49-auto-scene');if(sw&&sw.getAttribute('aria-checked')!==String(!!s.autoScene))sw.setAttribute('aria-checked',String(!!s.autoScene));
  var chipLabel=$('v49-chip-label');
- if(chipLabel)chipLabel.textContent='🏆 '+r.name;
- var chipFill=$('v49-chip-fill');if(chipFill)chipFill.style.width=r.pct+'%';
+ setTextIf(chipLabel,'🏆 '+r.name);
+ var chipFill=$('v49-chip-fill');if(chipFill&&chipFill.style.width!==r.pct+'%')chipFill.style.width=r.pct+'%';
 }
 /* ===== cenario automatico dia/noite ===== */
 function sceneForHour(h){if(h>=6&&h<12)return 0;if(h>=12&&h<18)return 1;return 2}
@@ -7065,7 +7077,7 @@ function tickAura(){
  try{var p=window.soulSoundPlayer;var t=p&&p.getCurrentTrack?p.getCurrentTrack():null;if(t)genre=String(t.genre||'')}catch(e){}
  var progress=audio&&audio.duration?audio.currentTime/audio.duration:null;
  var level=auraLevel(genre,progress,playing,document.body.classList.contains('bankai-on'));
- document.body.style.setProperty('--v49-aura',String(level));
+ if(document.body.style.getPropertyValue('--v49-aura')!==String(level))document.body.style.setProperty('--v49-aura',String(level));
  document.body.classList.toggle('v49-aura',playing);
 }
 /* ===== carregar energia segurando a habilidade ===== */
