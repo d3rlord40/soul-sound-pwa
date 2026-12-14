@@ -119,7 +119,7 @@
 
   function setText(selector, value) {
     var node = document.querySelector(selector);
-    if (node && value) node.textContent = value;
+    if (node && value && node.textContent !== value) node.textContent = value;
   }
 
   function applyPlayer(theme) {
@@ -172,9 +172,20 @@
   function sanitizeNode(node, theme) {
     if (romanticActive || !node || node.nodeType !== 3 || !node.nodeValue) return;
     var parent = node.parentElement;
-    if (!parent || parent.closest('script,style,textarea,input,select,.openverse-results,.favorites-panel,#track-title,#track-subtitle,#player-message,.openverse-links,.anime-theme-panel')) return;
+    if (!parent || parent.closest('script,style,textarea,input,select,.openverse-results,.favorites-panel,#track-title,#track-subtitle,#player-message,.openverse-links,.anime-theme-panel,.v49-panel,#v49-rank-chip,.reiatsu-label,.v32-meter')) return;
     var info = details[theme.id] || details[FREE_THEME];
     var text = node.nodeValue;
+    /* v50: protege frases ja corretas (medidor/habilidade) — sem isso,
+       'Reiatsu' virava 'Reiatsu · pressão espiritual' a cada passada do
+       observer e a troca de modo travava em loop infinito. */
+    var protectedPhrases = [];
+    [info.meter, info.skill].forEach(function (phrase) {
+      if (phrase && text.indexOf(phrase) >= 0) {
+        var token = '\u0001' + protectedPhrases.length + '\u0002';
+        protectedPhrases.push(phrase);
+        text = text.split(phrase).join(token);
+      }
+    });
     var energyTerms = /reiatsu|energia amaldiçoada|poder de titã|chakra|mana|respiração/gi;
     var skillTerms = /bankai|expansão de domínio|modo sábio|transformação de titã|grimório|técnica/gi;
     themes.forEach(function (item) { if (item.id !== theme.id) text = text.split(item.name).join(theme.name); });
@@ -193,6 +204,9 @@
     text = text.replace(/Hueco Mundo/gi, info.environments[1]);
     text = text.replace(/Karakura/gi, info.environments[2]);
     text = text.replace(/Reprodutor espiritual/gi, 'Reprodutor temático');
+    protectedPhrases.forEach(function (phrase, i) {
+      text = text.split('\u0001' + i + '\u0002').join(phrase);
+    });
     if (text !== node.nodeValue) node.nodeValue = text;
   }
 
