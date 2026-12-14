@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v44</p>
+    <p class="soul-update-help-version">Versão do app: v45</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v44'));
+ card4.appendChild(el('p','v26-note','Versão do app: v45'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,8 +4117,12 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=44,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=45,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
+/* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
+   atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
+function nativeBridge(){try{return (window.SoulNative&&typeof window.SoulNative.update==='function')?window.SoulNative:null}catch(e){return null}}
+function callNativeUpdate(){var b=nativeBridge();if(!b)return false;try{b.update();return true}catch(e){return false}}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -4155,6 +4159,7 @@ function paintBanner(){
  }else{
   if(title)title.textContent='Nova versão chegou ✨';
   if(audio&&!audio.paused)sub.textContent='A v'+updateSeen+' chegou! Sua música vai pausar pra atualizar.';
+  else if(nativeBridge())sub.textContent='A v'+updateSeen+' já está pronta. Toque pra atualizar aqui mesmo, sem fechar o app.';
   else if(isNativeApp())sub.textContent='A v'+updateSeen+' já está pronta. Toque em Atualizar agora — se pedir, é só fechar e abrir o app uma vez.';
   else sub.textContent='A v'+updateSeen+' já está pronta. Toque pra atualizar, sem fechar o app.';
  }
@@ -4199,8 +4204,9 @@ async function applyUpdate(){
   }
   try{audio.pause()}catch(e){}
  }
- lsSet('soulUpdateTriedV',updateSeen);
  var go=$('v31-update-go');if(go){go.disabled=true;go.textContent='Atualizando…'}
+ if(callNativeUpdate()){lsDel('soulUpdateReloadedV');if(updateBanner)updateBanner.hidden=true;showUpdateToast('Atualizando pra v'+updateSeen+'… 💜');return}
+ lsSet('soulUpdateTriedV',updateSeen);
  if(isNativeApp()){
   /* Sem ponte nativa: reload mantém o snapshot da sessão. Marca pra, se
      continuar na antiga, orientar uma única vez a fechar/abrir. */
@@ -4221,6 +4227,7 @@ async function applyUpdate(){
  try{location.reload()}catch(e){}
 }
 async function checkUpdate(manual){
+ if(manual&&callNativeUpdate()){showUpdateToast('Procurando atualização… 💜');return CURRENT_VERSION}
  if(checking)return 0;
  if(document.hidden&&!manual)return 0;
  checking=true;
@@ -4251,7 +4258,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v44. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v45. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4271,7 +4278,8 @@ var settingsObsEl=$('settings-view');
 if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeUpdateCheck()}).observe(settingsObsEl,{childList:true});
 (function(){
  var reloaded=lsGet('soulUpdateReloadedV');
- if(reloaded&&reloaded<=CURRENT_VERSION)lsDel('soulUpdateReloadedV');
+ if(nativeBridge())lsDel('soulUpdateReloadedV');
+ else if(reloaded&&reloaded<=CURRENT_VERSION)lsDel('soulUpdateReloadedV');
  else if(reloaded>CURRENT_VERSION){
   lsDel('soulUpdateReloadedV'); /* mostra uma vez só, nunca em loop */
   setTimeout(function(){showUpdateGuidance(reloaded)},2500);
@@ -4279,7 +4287,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:37,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:45,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
