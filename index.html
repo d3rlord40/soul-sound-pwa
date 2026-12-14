@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v45</p>
+    <p class="soul-update-help-version">Versão do app: v46</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v45'));
+ card4.appendChild(el('p','v26-note','Versão do app: v46'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4117,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=45,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=46,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4258,7 +4258,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v45. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v46. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4287,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:45,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:46,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -6171,6 +6171,67 @@ window.__soulV44={version:44,speed:function(){return speed},setSpeed:setSpeed,cy
  abState:function(){return{a:abA,b:abB}},markAB:markAB,clearAB:function(){clearAB(true)},
  dataSaverOn:dataSaverOn,setDataSaver:setDataSaver,connectionKind:connectionKind,needsDataWarn:needsDataWarn,
  voltarTracks:voltarTracks,renderVoltar:renderVoltar};
+})();
+</script>
+
+<style id="soul-v46-style">
+/* v46: linhas de musica sem barra gigante nem overflow */
+#playlists-view #v21-history-list li,#playlists-view #exclusive-playlist-items li,
+#playlists-view #favorites-list .audius-result,#playlists-view .discovery-track{
+ display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important;
+ max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+#playlists-view #v21-history-list .v34-row-main{width:auto!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;background:transparent!important;border:0!important;padding:4px 0!important;overflow:hidden!important}
+#playlists-view #v21-history-list .v34-row-main strong,#playlists-view #exclusive-playlist-items li>span,
+#playlists-view #favorites-list .audius-result strong,#playlists-view .discovery-track-info strong{
+ display:block!important;color:#fff!important;font-size:15px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+#playlists-view #v21-history-list .v34-row-main small,#playlists-view #favorites-list .audius-result small,
+#playlists-view .discovery-track-info small{display:block!important;color:#cdc2e6!important;font-size:13px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+#playlists-view .v34-thumb{width:48px!important;height:48px!important;flex:0 0 48px!important}
+#playlists-view .soul-playlist-add,#playlists-view .v40-dl-btn{flex:0 0 40px!important;width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border-radius:50%!important}
+#playlists-view #v21-history-list .v29-next{display:none!important}
+.v46-play{flex:0 0 42px;width:42px;height:42px;min-height:42px;border:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center;padding:0}
+#playlists-view #favorites-list .audius-result>strong,#playlists-view #favorites-list .audius-result>small{flex:1 1 0;min-width:0}
+#home-view #v44-voltar .v26-row{max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+#home-view #v44-voltar .v26-row>span:nth-child(2){flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
+#home-view #v44-voltar .v26-row strong,#home-view #v44-voltar .v26-row small{display:block!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#home-view #v44-voltar .v26-row small{color:#cdc2e6!important}
+</style>
+<script id="soul-v46-js">
+(function(){'use strict';if(window.__soulV46Ready)return;window.__soulV46Ready=true;
+function playBtn(target,label){var b=document.createElement('button');b.type='button';b.className='v46-play';b.textContent='▶';b.setAttribute('aria-label',label||'Tocar música');
+ b.addEventListener('click',function(ev){ev.stopPropagation();if(target)target.click()});return b}
+function fixRow(row,mainSel,label){
+ if(!row||row.dataset.v46)return;
+ var main=row.querySelector(mainSel);if(!main)return;
+ var thumb=row.querySelector(':scope > .v34-thumb');
+ var plus=row.querySelector(':scope > .soul-playlist-add');
+ var dl=row.querySelector(':scope > .v40-dl-btn');
+ var existingPlay=row.querySelector(':scope > .v46-play,:scope > .audius-play,:scope > .discovery-track-play');
+ if(thumb)row.appendChild(thumb);
+ row.appendChild(main);
+ if(plus)row.appendChild(plus);
+ if(dl)row.appendChild(dl);
+ if(existingPlay){existingPlay.classList.add('v46-play');row.appendChild(existingPlay)}
+ else row.appendChild(playBtn(main,label));
+ row.dataset.v46='1';
+}
+function fix(){
+ document.querySelectorAll('#v21-history-list li').forEach(function(li){fixRow(li,'.v34-row-main,button:not(.soul-playlist-add):not(.v40-dl-btn)','Tocar música do histórico')});
+ document.querySelectorAll('#exclusive-playlist-items li').forEach(function(li){
+   var span=li.querySelector(':scope > span:not(.v34-thumb)');
+   if(!span||li.dataset.v46)return;
+   fixRow(li,'span:not(.v34-thumb)','Tocar música exclusiva');
+   var p=li.querySelector('.v46-play');
+   var orig=[].slice.call(li.querySelectorAll('button')).filter(function(b){return !b.classList.contains('soul-playlist-add')&&!b.classList.contains('v40-dl-btn')&&!b.classList.contains('v46-play')})[0];
+   if(orig){orig.style.display='none';if(p)p.onclick=function(ev){ev.stopPropagation();orig.click()};}
+ });
+ document.querySelectorAll('#favorites-list .audius-result').forEach(function(c){if(!c.querySelector(':scope > .v46-info')){var st=c.querySelector(':scope > strong'),sm=c.querySelector(':scope > small');if(st){var w=document.createElement('span');w.className='v46-info';w.style.cssText='flex:1 1 0;min-width:0;overflow:hidden';st.after(w);w.appendChild(st);if(sm)w.appendChild(sm)}}fixRow(c,'.v46-info','Tocar favorito')});
+ document.querySelectorAll('.discovery-track').forEach(function(c){fixRow(c,'.discovery-track-info','Tocar sugestão')});
+}
+var busy=false;function schedule(){if(busy)return;busy=true;setTimeout(function(){busy=false;try{fix()}catch(e){}},60)}
+fix();setInterval(fix,900);
+if(window.MutationObserver)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+window.__soulV46={version:46,fix:fix};
 })();
 </script>
 </body></html>
