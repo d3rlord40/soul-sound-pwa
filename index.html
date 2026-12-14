@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v43</p>
+    <p class="soul-update-help-version">Versão do app: v44</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v43'));
+ card4.appendChild(el('p','v26-note','Versão do app: v44'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4117,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=43,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=44,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
@@ -4251,7 +4251,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v43. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v44. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -5888,4 +5888,281 @@ footer .soul-update-help-btn{flex:0 0 auto;white-space:nowrap;border-radius:999p
 .trackinfo,.discovery-track-info,.soul-playlist-track-info,.soul-playlist-card-body,.v34-info,.v26-row-info{min-width:0!important;overflow:hidden}
 .trackinfo strong,.trackinfo small,.discovery-track-info strong,.discovery-track-info small,.soul-playlist-track-info strong,.soul-playlist-track-info small,.soul-playlist-card-body strong,.soul-playlist-card-body small,.audius-result strong,.audius-result small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
+
+<style id="soul-v44-style">
+/* v44: velocidade + repetir trecho A-B (só ícones), Voltar a ouvir, economia de dados */
+.v44-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
+.v44-icon-btn{position:relative;width:52px;height:52px;min-height:52px;flex:none;border-radius:50%;border:1px solid rgba(196,181,253,.45);background:rgba(36,26,61,.72);color:#ece4fb;cursor:pointer;padding:0;display:grid;place-items:center;font:inherit}
+.v44-icon-btn svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v44-icon-btn:active{transform:scale(.94)}
+.v44-icon-btn[aria-pressed="true"]{color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent;box-shadow:0 8px 22px rgba(124,58,237,.4)}
+.v44-icon-btn.is-armed{color:#fff;border-color:#ec4899;background:rgba(124,58,237,.45)}
+.v44-badge{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;line-height:1;letter-spacing:.02em;white-space:nowrap}
+.v44-ab-letters{font-size:13px;font-weight:900;letter-spacing:.04em;line-height:1}
+.v44-toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,440px);padding:12px 18px;border-radius:999px;background:rgba(29,21,48,.96);border:1px solid #7c5cbf;color:#f3edff;font-size:14px;font-weight:600;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.v44-toast[hidden]{display:none!important}
+#v44-voltar h2{color:#fff}
+.v44-voltar-sub{color:#cdc2e6;font-size:13.5px;margin:-4px 0 10px}
+.v44-data-row .v44-data-icon{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(124,58,237,.25);border:1px solid rgba(196,181,253,.4);color:#e9d5ff}
+.v44-data-row .v44-data-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v44-data-row .v44-data-tx{flex:1;min-width:0}
+@media(prefers-reduced-motion:reduce){.v44-icon-btn:active{transform:none}}
+</style>
+<script id="soul-v44-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function lsGet(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var toastTimer=null;
+function toast(msg){
+ var t=$('v44-toast');
+ if(!t){t=el('div','v44-toast');t.id='v44-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+ t.textContent=msg;t.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},3200);
+}
+function audio(){return $('audio')}
+
+/* ===== 1. Velocidade da música (só ícone, persiste, vale na troca de faixa) ===== */
+var SPEEDS=[0.75,1,1.25,1.5];
+var speed=(function(){var v=parseFloat(lsGet('soulSoundSpeedV1',1));return SPEEDS.indexOf(v)>=0?v:1})();
+function fmtSpeed(v){return String(v).replace('.',',')+'×'}
+function applySpeed(){
+ var a=audio();if(!a)return;
+ try{a.preservesPitch=true}catch(e){}
+ if(Math.abs((a.playbackRate||1)-speed)>0.001){try{a.playbackRate=speed}catch(e){}}
+}
+function paintSpeed(){
+ var b=$('v44-speed-btn');if(!b)return;
+ var badge=b.querySelector('.v44-badge');if(badge)badge.textContent=fmtSpeed(speed);
+ b.setAttribute('aria-pressed',String(speed!==1));
+ b.setAttribute('aria-label','Velocidade da música: '+fmtSpeed(speed)+'. Toque pra mudar');
+ b.title='Velocidade: '+fmtSpeed(speed);
+}
+function setSpeed(v){
+ if(SPEEDS.indexOf(v)<0)return speed;
+ speed=v;lsSet('soulSoundSpeedV1',v);applySpeed();paintSpeed();
+ return speed;
+}
+function cycleSpeed(){
+ var i=SPEEDS.indexOf(speed);
+ setSpeed(SPEEDS[(i+1)%SPEEDS.length]);
+ toast('Velocidade: '+fmtSpeed(speed));
+ return speed;
+}
+
+/* ===== 2. Repetir trecho A-B (só ícone) ===== */
+var abA=null,abB=null,lastSrc='';
+function fmtTime(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function paintAB(){
+ var b=$('v44-ab-btn');if(!b)return;
+ var badge=b.querySelector('.v44-badge');
+ var active=abA!=null&&abB!=null;
+ if(badge)badge.textContent=active?'A-B':(abA!=null?'A':'');
+ b.setAttribute('aria-pressed',String(active));
+ b.classList.toggle('is-armed',abA!=null&&!active);
+ b.setAttribute('aria-label',active
+  ?('Repetindo trecho de '+fmtTime(abA)+' a '+fmtTime(abB)+'. Toque pra limpar')
+  :(abA!=null
+   ?('Ponto A marcado em '+fmtTime(abA)+'. Toque pra marcar o ponto B')
+   :'Repetir trecho A-B: toque pra marcar o ponto A'));
+ b.title=active?('Trecho '+fmtTime(abA)+'–'+fmtTime(abB)+' em loop — toque pra limpar')
+  :(abA!=null?'Ponto A em '+fmtTime(abA)+' — toque pra marcar o B':'Repetir trecho A-B');
+}
+function clearAB(silent){
+ abA=null;abB=null;paintAB();
+ if(!silent)toast('Trecho A-B limpo.');
+}
+function markAB(){
+ var a=audio();
+ if(!a||!a.src){toast('Toque uma música primeiro pra marcar o trecho.');return}
+ var t=a.currentTime||0;
+ if(abA==null){abA=t;paintAB();toast('Ponto A marcado em '+fmtTime(t)+'. Toque de novo no fim do trecho.');return}
+ if(abB==null){
+  if(t<=abA+0.5){toast('O ponto B precisa ser depois do A ('+fmtTime(abA)+'). Deixe tocar um pouco e toque de novo.');return}
+  abB=t;paintAB();toast('Repetindo trecho '+fmtTime(abA)+'–'+fmtTime(abB)+' 🔁 Toque pra limpar.');return;
+ }
+ clearAB();
+}
+function tickAB(){
+ var a=audio();if(!a)return;
+ var src=a.currentSrc||a.src||'';
+ if(src!==lastSrc){
+  var had=abA!=null;
+  lastSrc=src;
+  if(had){abA=null;abB=null;paintAB()}
+ }
+ if(abA!=null&&abB!=null&&!a.paused&&a.currentTime>=abB){
+  try{a.currentTime=abA}catch(e){}
+ }
+}
+
+/* botões só ícone na fileira de baixo do reprodutor */
+function ensurePlayerTools(){
+ var bottom=document.querySelector('.v24-bottom-row');
+ if(!bottom||$('v44-speed-btn'))return;
+ var tools=el('span','v44-tools');tools.id='v44-tools';
+ var speedBtn=el('button','v44-icon-btn');speedBtn.type='button';speedBtn.id='v44-speed-btn';
+ speedBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4.5-5.5"/><circle cx="12" cy="15" r="1.6"/></svg><span class="v44-badge" aria-hidden="true"></span>';
+ speedBtn.addEventListener('click',cycleSpeed);
+ var abBtn=el('button','v44-icon-btn');abBtn.type='button';abBtn.id='v44-ab-btn';
+ abBtn.innerHTML='<span class="v44-ab-letters" aria-hidden="true">A⇄B</span><span class="v44-badge" aria-hidden="true"></span>';
+ abBtn.addEventListener('click',markAB);
+ tools.append(speedBtn,abBtn);
+ bottom.appendChild(tools);
+ paintSpeed();paintAB();
+}
+
+/* ===== 3. Voltar a ouvir (Início) ===== */
+function historyTracks(){var v=lsGet('soulSoundHistoryV1',[]);return Array.isArray(v)?v:[]}
+function voltarTracks(){
+ var hist=historyTracks();
+ var recent={};
+ hist.slice(0,6).forEach(function(t){if(t&&t.url)recent[t.url]=1});
+ var byUrl={};
+ hist.slice(6).forEach(function(t){if(t&&t.url&&!recent[t.url])byUrl[t.url]=t});
+ var stats=lsGet('soulSoundStatsV1',{});
+ var entries=[];
+ if(stats&&typeof stats==='object'){
+  Object.keys(stats).forEach(function(mk){
+   var m=stats[mk];if(!m||typeof m!=='object'||!m.tracks)return;
+   Object.keys(m.tracks).forEach(function(url){
+    var e=m.tracks[url]||{};
+    entries.push({url:url,title:e.title||'Faixa',creator:e.creator||'',plays:e.plays||0,seconds:e.seconds||0});
+   });
+  });
+ }
+ entries.sort(function(a,b){return (b.plays-a.plays)||(b.seconds-a.seconds)});
+ entries.forEach(function(e){
+  if(!e.url||recent[e.url]||byUrl[e.url])return;
+  if(!/^https?:\/\//i.test(e.url))return;
+  var known=hist.find(function(t){return t&&t.url===e.url});
+  byUrl[e.url]=known||{title:e.title,creator:e.creator,url:e.url};
+ });
+ return Object.keys(byUrl).map(function(k){return byUrl[k]}).slice(0,6);
+}
+function coverOf(t){
+ if(!t)return '';
+ if(t.artwork_url)return t.artwork_url;
+ if(t.artwork&&(t.artwork['480x480']||t.artwork['150x150']))return t.artwork['480x480']||t.artwork['150x150'];
+ return t.cover||'';
+}
+var voltarSig='';
+function renderVoltar(){
+ var home=$('home-view');if(!home)return;
+ var tracks=voltarTracks();
+ var sig=tracks.map(function(t){return t.url}).join('|');
+ var existing=$('v44-voltar');
+ if(!tracks.length){if(existing)existing.remove();voltarSig='';return}
+ if(existing&&sig===voltarSig&&existing.parentNode===home)return;
+ voltarSig=sig;
+ var sec=el('section');sec.id='v44-voltar';
+ sec.appendChild(el('h2',null,'Voltar a ouvir'));
+ sec.appendChild(el('p','v44-voltar-sub','Músicas que você ouviu bastante e faz tempo que não toca.'));
+ var list=el('div','v26-rowlist');
+ tracks.forEach(function(t){
+  var b=el('button','v26-row');b.type='button';
+  b.setAttribute('aria-label','Tocar '+(t.title||'música'));
+  var src=coverOf(t);
+  if(src){var img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';b.appendChild(img)}
+  else b.appendChild(el('span','v26-row-cover','♪'));
+  var tx=el('span');
+  tx.append(el('strong',null,t.title||'Faixa'),el('small',null,t.creator||'Artista não informado'));
+  b.append(tx,el('span',null,'▶'));
+  b.addEventListener('click',function(){if(window.soulSoundPlayer)window.soulSoundPlayer.playTrack(t)});
+  list.appendChild(b);
+ });
+ sec.appendChild(list);
+ if(existing)existing.replaceWith(sec);
+ else{
+  var anchor=null;
+  home.querySelectorAll(':scope > h2').forEach(function(h){if(!anchor&&h.textContent.trim()==='Favoritos')anchor=h});
+  if(anchor)home.insertBefore(sec,anchor);else home.appendChild(sec);
+ }
+}
+
+/* ===== 4. Economia de dados ===== */
+function dataSaverOn(){return lsGet('soulSoundDataSaverV1',true)!==false}
+function setDataSaver(on){
+ lsSet('soulSoundDataSaverV1',!!on);
+ var sw=$('v44-data-switch');if(sw)sw.setAttribute('aria-checked',String(!!on));
+ return !!on;
+}
+function connectionKind(){
+ var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ if(!c)return 'unknown';
+ if(c.saveData)return 'savedata';
+ var type=String(c.type||'').toLowerCase();
+ if(type==='wifi'||type==='ethernet')return 'wifi';
+ if(type==='cellular')return 'cellular';
+ if(type==='none')return 'none';
+ return 'unknown';
+}
+function needsDataWarn(){
+ if(!dataSaverOn())return false;
+ if(!navigator.onLine)return false;
+ var kind=connectionKind();
+ return kind!=='wifi';
+}
+function dataWarnText(){
+ var kind=connectionKind();
+ if(kind==='cellular')return 'Você não está no Wi-Fi 📶 Baixar pode gastar seus dados móveis. Toque de novo pra baixar mesmo assim.';
+ if(kind==='savedata')return 'A economia de dados do aparelho está ligada 📶 Toque de novo pra baixar mesmo assim.';
+ return 'Não consegui saber se você está no Wi-Fi 📶 Baixar pode gastar dados móveis. Toque de novo pra baixar mesmo assim.';
+}
+function ensureDataRow(){
+ var status=$('v26-downloads-status');if(!status||$('v44-data-row'))return;
+ var card=status.parentNode;if(!card)return;
+ var row=el('div','v26-switch-row v44-data-row');row.id='v44-data-row';
+ var icon=el('span','v44-data-icon');
+ icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0"/><path d="M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.4"/></svg>';
+ icon.setAttribute('aria-hidden','true');
+ var tx=el('div','v44-data-tx');
+ tx.append(el('strong',null,'Economia de dados'),
+  el('small',null,'Avisa e pede confirmação antes de baixar música fora do Wi-Fi, pra não gastar seus dados móveis.'));
+ var sw=el('button','v26-switch');sw.type='button';sw.id='v44-data-switch';
+ sw.setAttribute('role','switch');sw.setAttribute('aria-label','Economia de dados');
+ sw.setAttribute('aria-checked',String(dataSaverOn()));
+ sw.addEventListener('click',function(){setDataSaver(!dataSaverOn())});
+ row.append(icon,tx,sw);
+ var actions=card.querySelector('.v26-actions');
+ if(actions)card.insertBefore(row,actions);else card.appendChild(row);
+}
+/* confirmação em dois toques em qualquer botão de baixar */
+document.addEventListener('click',function(ev){
+ if(!needsDataWarn())return;
+ var b=ev.target&&ev.target.closest?ev.target.closest('.v40-dl-btn,.v26-download,.v26-track-dl'):null;
+ if(!b||b.disabled)return;
+ if(b.classList.contains('is-downloaded'))return;
+ if(/apagar/i.test(b.textContent||''))return;
+ if(b.dataset.v44DataArmed==='1'){delete b.dataset.v44DataArmed;return}
+ ev.preventDefault();ev.stopPropagation();
+ b.dataset.v44DataArmed='1';
+ toast(dataWarnText());
+ var st=$('soul-playlists-status');if(st&&b.classList.contains('v26-download'))st.textContent=dataWarnText();
+ setTimeout(function(){if(b)delete b.dataset.v44DataArmed},8000);
+},true);
+
+/* ===== manutenção leve (sem loop de repaint) ===== */
+var scheduled=false;
+function paint(){
+ scheduled=false;
+ ensurePlayerTools();ensureDataRow();renderVoltar();applySpeed();
+}
+function schedule(){
+ if(scheduled)return;scheduled=true;
+ setTimeout(paint,80);
+}
+if(window.MutationObserver)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('play',function(){applySpeed()},true);
+document.addEventListener('loadedmetadata',function(){applySpeed();tickAB()},true);
+setInterval(function(){applySpeed();tickAB()},300);
+paint();
+window.__soulV44={version:44,speed:function(){return speed},setSpeed:setSpeed,cycleSpeed:cycleSpeed,
+ abState:function(){return{a:abA,b:abB}},markAB:markAB,clearAB:function(){clearAB(true)},
+ dataSaverOn:dataSaverOn,setDataSaver:setDataSaver,connectionKind:connectionKind,needsDataWarn:needsDataWarn,
+ voltarTracks:voltarTracks,renderVoltar:renderVoltar};
+})();
+</script>
 </body></html>
