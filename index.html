@@ -288,7 +288,7 @@ const particleCanvas=$('spirit-particles'),particleContext=particleCanvas.getCon
  const confirmWrap=document.getElementById('auth-confirm-wrap'),codeWrap=document.getElementById('auth-code-wrap'),submit=document.getElementById('auth-submit'),switcher=document.getElementById('auth-switch'),forgot=document.getElementById('auth-forgot'),back=document.getElementById('auth-back'),resend=document.getElementById('auth-resend'),message=document.getElementById('auth-message');
  const SESSION_POINTER='soulSoundSupabaseActiveSessionV1',SESSION_PREFIX='soulSoundSupabaseSessionV1:',FAVORITES_PREFIX='soulSoundFavoritesV1:';
 const FAVORITE_EMAIL_SHA256='';
- let mode='login',busy=false,authOp=0,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?(location.hash==='#playlists'?'#playlists':location.hash):desiredView==='settings'?'#configuracoes':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
+ let mode='login',busy=false,authOp=0,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':location.hash==='#baixadas'?'downloads':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?(location.hash==='#playlists'?'#playlists':location.hash):desiredView==='settings'?'#configuracoes':desiredView==='downloads'?'#baixadas':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
  const announce=(text,kind='')=>{message.textContent=String(text||'');if(kind)message.dataset.kind=kind;else delete message.dataset.kind};const fieldErrors={email:document.getElementById('auth-email-error'),password:document.getElementById('auth-password-error'),confirm:document.getElementById('auth-confirm-error'),code:document.getElementById('auth-code-error')};const fieldInputs={email:emailInput,password:passInput,confirm:confirmInput,code:codeInput};function clearFieldErrors(){Object.values(fieldErrors).forEach(el=>{if(el)el.textContent=''});Object.values(fieldInputs).forEach(el=>el.removeAttribute('aria-invalid'))}function showFieldError(field,text){clearFieldErrors();const el=fieldErrors[field],input=fieldInputs[field];if(el)el.textContent=text;if(input){input.setAttribute('aria-invalid','true');input.focus()}}Object.entries(fieldInputs).forEach(([field,input])=>input.addEventListener('input',()=>{if(fieldErrors[field])fieldErrors[field].textContent='';input.removeAttribute('aria-invalid')}));[['auth-password-toggle',passInput],['auth-confirm-toggle',confirmInput]].forEach(([id,input])=>{const btn=document.getElementById(id);btn.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Ocultar senha':'Mostrar senha';btn.setAttribute('aria-pressed',String(show));input.focus()})});
  const config=window.SOUL_SOUND_SUPABASE_CONFIG&&typeof window.SOUL_SOUND_SUPABASE_CONFIG==='object'?window.SOUL_SOUND_SUPABASE_CONFIG:{};
  function configured(){try{const u=new URL(config.url),key=config.anonKey;if(u.protocol!=='https:'||!u.hostname.includes('.')||u.username||u.password||u.port||typeof key!=='string'||key.length<20||/placeholder|replace.me|your[-_ ]?(project|anon)|sb_secret_|service[_-]?role/i.test(key))return false;const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}return true}catch{return false}}
@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v40</p>
+    <p class="soul-update-help-version">Versão do app: v41</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2903,7 +2903,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v40'));
+ card4.appendChild(el('p','v26-note','Versão do app: v41'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4102,7 +4102,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=40,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=41,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
@@ -4236,7 +4236,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v40. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v41. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -5644,7 +5644,7 @@ function downloadedTracks(){
 }
 function downloadsSection(id){
  var sec=el('section','v40-downloads');sec.id=id;
- sec.appendChild(el('h2',null,'⬇ Baixadas'));
+ var head=el('div','v41-dl-head');head.appendChild(el('h2',null,'⬇ Baixadas'));var playAll=el('button','v41-play-all','▶ Tocar tudo');playAll.type='button';playAll.setAttribute('aria-label','Tocar todas as músicas baixadas');playAll.addEventListener('click',function(){var t=downloadedTracks();if(t.length&&window.soulSoundPlayer&&window.soulSoundPlayer.playQueue)window.soulSoundPlayer.playQueue(t,0)});head.appendChild(playAll);sec.appendChild(head);
  var note=el('p','v40-dl-note');note.className='v40-dl-note';
  sec.appendChild(note);
  var list=el('div','v40-dl-list');sec.appendChild(list);
@@ -5653,16 +5653,18 @@ function downloadsSection(id){
  return sec;
 }
 function renderDownloads(){
- ['v40-downloads-home','v40-downloads-playlists'].forEach(function(id){
+ ['v41-downloads-main'].forEach(function(id){
   var sec=$(id);if(!sec)return;
   var tracks=downloadedTracks();
   var total=tracks.reduce(function(a,t){return a+(t.size||0)},0);
   var note=sec.querySelector('.v40-dl-note');
   if(note)note.textContent=tracks.length
    ?(tracks.length+' música(s) neste aparelho ('+fmtSize(total)+'). Tocam sem internet — é só apertar o ▶.')
-   :'Nenhuma música baixada ainda. Toque no ⬇ de qualquer música (busca, playlists, favoritos…) pra ela tocar sem internet.';
+   :'Suas músicas offline ficam aqui, neste aparelho.';
   var list=sec.querySelector('.v40-dl-list');if(!list)return;
   list.replaceChildren();
+  var playAll=sec.querySelector('.v41-play-all');if(playAll)playAll.hidden=!tracks.length;
+  if(!tracks.length){var empty=el('div','v41-dl-empty');empty.append(el('span','v41-dl-empty-icon','⬇'),el('strong',null,'Nada baixado por aqui ainda'),el('p',null,'Toque no ⬇ de qualquer música — na busca, nas playlists ou nos favoritos — e ela aparece aqui pra tocar sem internet.'));list.appendChild(empty)}
   tracks.forEach(function(t,index){
    var row=el('div','v40-dl-row');
    if(t.artwork_url){var img=document.createElement('img');img.src=t.artwork_url;img.alt='';img.loading='lazy';row.appendChild(img)}
@@ -5680,20 +5682,8 @@ function renderDownloads(){
  });
 }
 function ensureDownloadsSections(){
- var home=$('home-view');
- if(home&&!$('v40-downloads-home')){
-  var sec=downloadsSection('v40-downloads-home');
-  var cats=null;
-  home.querySelectorAll('h2').forEach(function(h){if(h.textContent.trim()==='Explorar estilos')cats=h});
-  if(cats)home.insertBefore(sec,cats);else home.appendChild(sec);
- }
- var playlists=$('playlists-view');
- if(playlists&&!$('v40-downloads-playlists')){
-  var sec2=downloadsSection('v40-downloads-playlists');
-  var anchor=$('soul-playlists');
-  if(anchor&&anchor.parentNode===playlists)playlists.insertBefore(sec2,anchor);
-  else playlists.prepend(sec2);
- }
+ var view=$('downloads-view');
+ if(view&&!$('v41-downloads-main'))view.appendChild(downloadsSection('v41-downloads-main'));
  renderDownloads();
 }
 
@@ -5744,7 +5734,111 @@ if(window.MutationObserver){
 }
 setInterval(function(){paintPlayerDl();paintBanner()},1500);
 paint();
-window.__soulV40={version:40,animeOff:animeOff,setAnimeOff:setAnimeOff,downloadedTracks:downloadedTracks,renderDownloads:renderDownloads,decorateTracks:decorateTracks,toggleDownload:toggleDownload,paint:paint};
+window.__soulV40={version:40,ensureDownloadsSections:ensureDownloadsSections,animeOff:animeOff,setAnimeOff:setAnimeOff,downloadedTracks:downloadedTracks,renderDownloads:renderDownloads,decorateTracks:decorateTracks,toggleDownload:toggleDownload,paint:paint};
+})();
+</script>
+
+
+<style id="soul-v41-style">
+/* v41: Baixadas na barra inferior, ao lado de Playlists */
+.view-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.view-nav .view-button{position:relative}
+.v41-badge{position:absolute;top:5px;right:calc(50% - 24px);min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
+.v41-badge[hidden]{display:none!important}
+#downloads-view{padding-bottom:28px}
+#downloads-view .v40-downloads{margin:10px 0 22px}
+.v41-dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v41-dl-head h2{margin:0!important}
+.v41-play-all{min-height:48px;border:0;border-radius:999px;padding:10px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.v41-play-all[hidden]{display:none!important}
+.v41-dl-empty{display:grid;justify-items:center;text-align:center;gap:6px;padding:30px 18px;border:1px dashed #5b4a7d;border-radius:16px;color:#ddd2f2}
+.v41-dl-empty-icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:26px;font-weight:800}
+.v41-dl-empty strong{color:#fff;font-size:17px}
+.v41-dl-empty p{margin:0;line-height:1.55;font-size:14.5px;max-width:420px}
+@media(max-width:420px){.view-nav .view-button-label{font-size:12px}.view-nav .view-button svg{width:23px;height:23px}}
+</style>
+<script id="soul-v41-js">
+(function(){
+'use strict';
+if(window.__soulV41Ready)return;window.__soulV41Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function ensureView(){
+ var view=$('downloads-view');
+ if(!view){
+  view=el('div','app-view');view.id='downloads-view';
+  view.setAttribute('data-app-view','downloads');view.hidden=true;
+  var main=$('inicio'),player=$('player-view');
+  if(main&&player&&player.parentNode===main)main.insertBefore(view,player);
+  else if(main)main.appendChild(view);
+ }
+ if(window.__soulV40&&window.__soulV40.ensureDownloadsSections)window.__soulV40.ensureDownloadsSections();
+ return view;
+}
+function ensureNav(){
+ var nav=document.querySelector('.view-nav');
+ if(!nav||$('v41-downloads-nav'))return;
+ var b=el('button','view-button');b.type='button';b.id='v41-downloads-nav';
+ b.setAttribute('data-view-target','downloads');
+ b.setAttribute('aria-label','Músicas baixadas');b.title='Baixadas';
+ b.setAttribute('aria-pressed','false');
+ b.innerHTML='<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 4v11"></path><path d="m7 11 5 5 5-5"></path><path d="M5 20h14"></path></svg><span class="view-button-label">Baixadas</span><span class="v41-badge" id="v41-downloads-badge" hidden></span>';
+ var playlists=$('soul-playlists-nav');
+ if(playlists&&playlists.parentNode===nav)playlists.after(b);
+ else nav.appendChild(b);
+ nav.addEventListener('click',function(ev){
+  var btn=ev.target.closest&&ev.target.closest('.view-button');if(!btn)return;
+  if(btn.id==='v41-downloads-nav')showDownloads();
+  else hideDownloads();
+ },true);
+}
+function setNav(which){
+ document.querySelectorAll('.view-nav .view-button').forEach(function(b){
+  var key=b.id==='soul-playlists-nav'?'playlists':b.getAttribute('data-view-target');
+  b.setAttribute('aria-pressed',key===which?'true':'false');
+ });
+}
+function showDownloads(){
+ var view=ensureView();
+ ['home-view','settings-view','search-view','player-view','playlists-view'].forEach(function(id){
+  var v=$(id);if(v)v.hidden=true;
+ });
+ view.hidden=false;
+ setNav('downloads');
+ try{history.replaceState({soulSoundView:'downloads'},'','#baixadas')}catch(e){}
+ if(window.__soulV40&&window.__soulV40.renderDownloads)window.__soulV40.renderDownloads();
+ paintBadge();
+ window.scrollTo(0,0);
+}
+function hideDownloads(){
+ var view=$('downloads-view');if(view)view.hidden=true;
+}
+function paintBadge(){
+ var badge=$('v41-downloads-badge');if(!badge)return;
+ var count=0;
+ try{count=(window.__soulV40&&window.__soulV40.downloadedTracks().length)||0}catch(e){}
+ var text=count>99?'99+':String(count);
+ if(badge.textContent!==text)badge.textContent=text;
+ var hidden=!count;
+ if(badge.hidden!==hidden)badge.hidden=hidden;
+}
+var scheduled=false;
+function paint(){
+ scheduled=false;
+ ensureView();ensureNav();paintBadge();
+}
+function schedule(){
+ if(scheduled)return;scheduled=true;
+ setTimeout(paint,60);
+}
+window.addEventListener('popstate',function(){
+ if(location.hash==='#baixadas')showDownloads();else hideDownloads();
+});
+if(window.MutationObserver)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+setInterval(paintBadge,1500);
+paint();
+if(location.hash==='#baixadas')showDownloads();
+window.__soulV41={version:41,showDownloads:showDownloads,hideDownloads:hideDownloads,paint:paint};
 })();
 </script>
 
