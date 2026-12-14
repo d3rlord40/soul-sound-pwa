@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v48</p>
+    <p class="soul-update-help-version">Versão do app: v49</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v48'));
+ card4.appendChild(el('p','v26-note','Versão do app: v49'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4117,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=48,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=49,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4258,7 +4258,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v48. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v49. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4287,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:48,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:49,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -6798,6 +6798,341 @@ window.__soulV48={version:48,
  smartShuffleList:smartShuffleList,smartShuffleQueue:smartShuffleQueue,
  moveInQueue:moveInQueue,clearQueue:clearQueue,
  shareTrack:shareTrack,shareText:shareText,shareUrl:shareUrl};
+})();
+</script>
+<style id="soul-v49-style">
+/* v49: funcoes anime - rank/XP, missoes do dia, carregar energia, aura, combo forma final, cenario dia/noite */
+.v49-panel{margin-top:16px;padding:15px;border-radius:18px;border:1px solid color-mix(in srgb,var(--v24-accent,#a78bfa) 45%,transparent);background:linear-gradient(150deg,rgba(30,20,52,.92),rgba(14,10,24,.94));color:#f3edff}
+.v49-panel h3{margin:0 0 4px;color:#fff;font-size:17px}
+.v49-sub{margin:0 0 12px;color:#cdc2e6;font-size:13px;line-height:1.45}
+.v49-rank-row{display:flex;align-items:center;gap:12px}
+.v49-rank-ico{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#fff;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.4),transparent 55%),linear-gradient(145deg,var(--v24-accent,#a78bfa),#241417);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.v49-rank-txt{min-width:0;flex:1}
+.v49-rank-name{font-weight:900;color:#fff;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v49-rank-next{color:#cdc2e6;font-size:12.5px;margin-top:2px}
+.v49-xp{height:10px;margin-top:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.v49-xp-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--v24-accent,#a78bfa),#fff);box-shadow:0 0 16px var(--v24-accent,#a78bfa);transition:width .4s ease}
+.v49-missions{margin-top:14px;display:grid;gap:8px}
+.v49-mission{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:13.5px}
+.v49-mission .v49-check{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:14px}
+.v49-mission.done{border-color:color-mix(in srgb,var(--v24-accent,#a78bfa) 60%,transparent)}
+.v49-mission.done .v49-check{background:linear-gradient(135deg,var(--v24-accent,#a78bfa),#db2777);color:#fff}
+.v49-mission small{margin-left:auto;color:#cdc2e6;font-variant-numeric:tabular-nums;flex:none}
+.v49-badge{display:none;margin-top:12px;padding:10px 14px;border-radius:999px;text-align:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#f59e0b,#db2777);box-shadow:0 10px 26px rgba(219,39,119,.4)}
+.v49-badge.show{display:block}
+.v49-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px}
+.v49-row small{display:block;color:#cdc2e6;margin-top:2px;line-height:1.4}
+.v49-switch{margin-left:auto;flex:none;width:54px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);cursor:pointer;position:relative;padding:0}
+.v49-switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s ease}
+.v49-switch[aria-checked="true"]{background:linear-gradient(135deg,var(--v24-accent,#7c3aed),#db2777);border-color:transparent}
+.v49-switch[aria-checked="true"]::after{left:25px}
+.v49-combo{margin-top:12px;font-size:13.5px;color:#e9e2ff}
+.v49-combo b{color:#fff}
+.v49-hint{margin:12px 0 0;color:#cdc2e6;font-size:12.5px;line-height:1.5}
+#v49-rank-chip{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--v24-accent,#a78bfa) 45%,transparent);background:rgba(10,8,16,.55);color:#fff;font-size:13px;font-weight:800;width:fit-content;max-width:100%}
+#v49-rank-chip .v49-chip-xp{width:74px;height:7px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;flex:none}
+#v49-rank-chip .v49-chip-fill{height:100%;background:linear-gradient(90deg,var(--v24-accent,#a78bfa),#fff)}
+#v24-skill-btn.v49-charging,#bankai.v49-charging{background-image:linear-gradient(90deg,var(--v24-accent,#a78bfa) var(--v49-charge,0%),transparent var(--v49-charge,0%))!important;transform:scale(1.04)}
+.v49-explosion{position:fixed;inset:0;z-index:95;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.v49-explosion .v49-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,#fff 0%,var(--v49-a,#a78bfa) 36%,transparent 74%);animation:v49-flash .95s ease-out both}
+.v49-explosion .v49-ring{position:absolute;left:50%;top:46%;width:130px;height:130px;margin:-65px;border:5px solid var(--v49-a,#a78bfa);border-radius:50%;animation:v49-ring 1.2s cubic-bezier(.16,.7,.3,1) both}
+.v49-explosion .v49-ring.r2{animation-delay:.15s;border-color:#fff}
+.v49-explosion .v49-name{position:relative;text-align:center;color:#fff;font-size:clamp(32px,9.5vw,56px);font-weight:1000;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 36px var(--v49-a,#a78bfa),0 4px 18px rgba(0,0,0,.7);animation:v49-name 1.45s ease both;padding:0 18px}
+.v49-explosion .v49-name small{display:block;font-size:15px;letter-spacing:3px;margin-top:8px}
+@keyframes v49-flash{0%{opacity:0}16%{opacity:.95}100%{opacity:0}}
+@keyframes v49-ring{0%{transform:scale(.25);opacity:1}100%{transform:scale(var(--v49-scale,6));opacity:0}}
+@keyframes v49-name{0%{transform:scale(.6);opacity:0}22%{transform:scale(1.07);opacity:1}40%{transform:scale(1)}80%{opacity:1}100%{transform:scale(1.02);opacity:0}}
+body.v49-aura .v25-particles{filter:brightness(var(--v49-aura,1)) saturate(1.3)}
+body.v49-aura .v24-cover{box-shadow:0 28px 64px rgba(0,0,0,.6),0 0 calc(34px*var(--v49-aura,1)) var(--v24-accent,#a78bfa)}
+body.v49-final .v24-full-bg{filter:saturate(1.7) brightness(1.22)}
+body.v30-special .v49-panel,body.v30-special #v49-rank-chip,body.v30-special .v49-explosion,
+body.v40-no-anime .v49-panel,body.v40-no-anime #v49-rank-chip,body.v40-no-anime .v49-explosion{display:none!important}
+@media(prefers-reduced-motion:reduce){.v49-explosion .v49-flash,.v49-explosion .v49-ring{animation:none;opacity:0}.v49-explosion .v49-name{animation:none}.v49-xp-fill{transition:none}}
+</style>
+<script id="soul-v49-js">
+(function(){
+'use strict';
+if(window.__soulV49Ready)return;window.__soulV49Ready=true;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function lsGet(k,f){try{var v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function special(){return document.body.classList.contains('v30-special')||document.body.classList.contains('v40-no-anime')||document.body.dataset.soulRomantic==='true'}
+var RANKS={
+ 'bleach':{glyph:'⚔',a:'#ff6847',skill:'Bankai',final:'Bankai Final',tiers:['Estudante da Academia','Shinigami','Oficial','Tenente','Capitão']},
+ 'attack-titan':{glyph:'◆',a:'#e6a45d',skill:'Transformação de Titã',final:'Titã Fundador',tiers:['Recruta','Soldado','Batedor','Capitão de Esquadrão','Comandante']},
+ 'naruto':{glyph:'🍃',a:'#ff9a36',skill:'Modo Sábio',final:'Modo Rikudou',tiers:['Estudante','Genin','Chunin','Jonin','Hokage']},
+ 'black-clover':{glyph:'♣',a:'#78d184',skill:'Grimório',final:'União Demoníaca',tiers:['Plebeu','Cavaleiro Mágico','Cavaleiro Sênior','Capitão de Esquadrão','Rei Mago']},
+ 'jujutsu-kaisen':{glyph:'●',a:'#c79aff',skill:'Expansão de Domínio',final:'Domínio Ilimitado',tiers:['Feiticeiro Grau 4','Feiticeiro Grau 3','Feiticeiro Grau 2','Feiticeiro Grau 1','Grau Especial']},
+ 'demon-slayer':{glyph:'✧',a:'#6dd7c1',skill:'Técnica de Respiração',final:'Marca do Caçador',tiers:['Mizunoto','Kanoe','Tsuchinoe','Kinoe','Hashira']},
+ 'one-piece':{glyph:'☀',a:'#ffcf4d',skill:'Gear 5',final:'Gear 5 Despertado',tiers:['Marujo','Pirata','Capitão','Supernova','Rei dos Piratas']},
+ 'dragon-ball':{glyph:'✦',a:'#57b6ff',skill:'Ultra Instinto',final:'Ultra Instinto Perfeito',tiers:['Aprendiz','Lutador Z','Super Saiyajin','Deus Saiyajin','Anjo']},
+ 'chainsaw-man':{glyph:'⚙',a:'#ff7a1a',skill:'Motosserra',final:'Forma Completa',tiers:['Caçador iniciante','Caçador de demônios','Divisão Especial','Herói do Inferno','Demônio Motosserra']},
+ 'solo-leveling':{glyph:'♞',a:'#a855f7',skill:'Exército das Sombras',final:'Exército Infinito',tiers:['Rank E','Rank D','Rank B','Rank S','Monarca das Sombras']}
+};
+var THRESHOLDS=[0,15,60,180,600]; /* minutos ouvidos no modo */
+var KEY='soulSoundV49AnimeV1';
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function state(){
+ var s=lsGet(KEY,null);
+ if(!s||typeof s!=='object')s={seconds:{},autoScene:false,mission:null};
+ if(!s.seconds||typeof s.seconds!=='object')s.seconds={};
+ var today=dayKey();
+ if(!s.mission||s.mission.date!==today)s.mission={date:today,listen:0,fav:0,skill:0,rewarded:false};
+ return s;
+}
+function save(s){lsSet(KEY,s)}
+function modeId(){var id=document.body.dataset.soulTheme;return RANKS[id]?id:'bleach'}
+function mode(){return RANKS[modeId()]}
+function minutesOf(id){var s=state();return Math.floor((s.seconds[id||modeId()]||0)/60)}
+function rankFor(minutes,id){
+ var m=RANKS[id||modeId()]||RANKS.bleach;
+ var tier=0;
+ for(var i=0;i<THRESHOLDS.length;i++)if(minutes>=THRESHOLDS[i])tier=i;
+ var next=tier<THRESHOLDS.length-1?THRESHOLDS[tier+1]:null;
+ var base=THRESHOLDS[tier];
+ var pct=next==null?100:Math.max(0,Math.min(100,Math.round((minutes-base)/(next-base)*100)));
+ return{tier:tier,name:m.tiers[tier],nextName:next==null?null:m.tiers[tier+1],nextAt:next,minutes:minutes,pct:pct};
+}
+function toast(msg){
+ var t=$('v29-toast');
+ if(!t){t=el('div','v29-toast');t.id='v29-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+ t.textContent=msg;t.hidden=false;
+ clearTimeout(toast._t);toast._t=setTimeout(function(){t.hidden=true},2800);
+}
+function explode(name,sub,scale){
+ if(special())return false;
+ var m=mode();
+ var old=document.querySelector('.v49-explosion');if(old)old.remove();
+ var box=el('div','v49-explosion');box.setAttribute('aria-hidden','true');
+ box.style.setProperty('--v49-a',m.a);
+ box.style.setProperty('--v49-scale',String(scale||6));
+ box.append(el('div','v49-flash'),el('div','v49-ring'),el('div','v49-ring r2'));
+ var n=el('div','v49-name',name);
+ if(sub)n.appendChild(el('small',null,sub));
+ box.appendChild(n);document.body.appendChild(box);
+ if(window.__soulV25Particles&&window.__soulV25Particles.burst){try{window.__soulV25Particles.burst()}catch(e){}}
+ setTimeout(function(){box.remove()},1550);
+ return true;
+}
+/* ===== missoes do dia ===== */
+var MISSIONS=[
+ {id:'listen',icon:'🎧',label:'Ouvir 10 minutos de música',goal:600,fmt:function(v){return Math.min(10,Math.floor(v/60))+'/10 min'}},
+ {id:'fav',icon:'💜',label:'Favoritar uma música',goal:1,fmt:function(v){return Math.min(1,v)+'/1'}},
+ {id:'skill',icon:'✦',label:'Usar a habilidade do modo',goal:1,fmt:function(v){return Math.min(1,v)+'/1'}}
+];
+function missionsDone(s){return MISSIONS.every(function(m){return (s.mission[m.id]||0)>=m.goal})}
+function checkReward(s){
+ if(special())return;
+ if(missionsDone(s)&&!s.mission.rewarded){
+  s.mission.rewarded=true;save(s);
+  explode('Missões completas','🏅 recompensa do dia',7);
+  toast('🏅 Missões do dia completas! Recompensa liberada.');
+ }
+}
+function bumpMission(id,amount){
+ if(special())return state();
+ var s=state();
+ s.mission[id]=(s.mission[id]||0)+(amount||1);
+ save(s);checkReward(s);paint();
+ return s;
+}
+function addListen(seconds,id){
+ if(special())return state();
+ var s=state();
+ var mid=id||modeId();
+ s.seconds[mid]=(s.seconds[mid]||0)+seconds;
+ s.mission.listen=(s.mission.listen||0)+seconds;
+ save(s);checkReward(s);
+ return s;
+}
+/* ===== combo forma final (sessao) ===== */
+var combo=0;
+function useSkill(){
+ if(special())return combo;
+ bumpMission('skill',1);
+ combo++;
+ if(combo>=3){
+  combo=0;
+  document.body.classList.add('v49-final');
+  explode(mode().final,'forma final · combo x3',8.5);
+  toast('🔥 '+mode().final+'! Combo de habilidade completo.');
+  setTimeout(function(){document.body.classList.remove('v49-final')},20000);
+ }
+ paint();
+ return combo;
+}
+/* ===== painel no folha de modos + chip no reprodutor ===== */
+function ensurePanel(){
+ var sheet=$('v24-mode-sheet');
+ if(sheet&&!$('v49-panel')){
+  var panel=el('section','v49-panel');panel.id='v49-panel';
+  panel.setAttribute('aria-label','Rank, missões e combo do modo anime');
+  panel.appendChild(el('h3',null,'🏆 Seu rank no modo'));
+  panel.appendChild(el('p','v49-sub','Ouça música neste modo pra subir de rank. Missões novas todo dia.'));
+  var row=el('div','v49-rank-row');
+  var ico=el('span','v49-rank-ico','⚔');ico.id='v49-rank-ico';ico.setAttribute('aria-hidden','true');
+  var txt=el('div','v49-rank-txt');
+  var name=el('div','v49-rank-name','');name.id='v49-rank-name';
+  var next=el('div','v49-rank-next','');next.id='v49-rank-next';
+  txt.append(name,next);row.append(ico,txt);panel.appendChild(row);
+  var xp=el('div','v49-xp');xp.setAttribute('role','progressbar');xp.setAttribute('aria-label','Progresso pro próximo rank');
+  var fill=el('div','v49-xp-fill');fill.id='v49-xp-fill';xp.appendChild(fill);panel.appendChild(xp);
+  panel.appendChild(el('h3',null,'📜 Missões de hoje')).style.marginTop='16px';
+  var list=el('div','v49-missions');list.id='v49-missions';panel.appendChild(list);
+  var badge=el('div','v49-badge','🏅 Missões completas — recompensa do dia liberada!');badge.id='v49-badge';panel.appendChild(badge);
+  var comboEl=el('p','v49-combo');comboEl.id='v49-combo';panel.appendChild(comboEl);
+  var sceneRow=el('div','v49-row');
+  var sceneTxt=el('span',null,'🌅 Cenário dia/noite automático');
+  sceneTxt.appendChild(el('small',null,'Manhã, tarde e noite mudam o cenário sozinhos.'));
+  var sw=el('button','v49-switch');sw.type='button';sw.id='v49-auto-scene';
+  sw.setAttribute('role','switch');sw.setAttribute('aria-label','Cenário dia e noite automático');
+  sw.setAttribute('aria-checked',String(!!state().autoScene));
+  sw.addEventListener('click',function(){setAutoScene(!state().autoScene)});
+  sceneRow.append(sceneTxt,sw);panel.appendChild(sceneRow);
+  panel.appendChild(el('p','v49-hint','💡 Segure o botão da habilidade pra carregar energia e solte pra explodir. Toque simples continua normal. Usar a habilidade 3x na sessão libera a forma final.'));
+  sheet.appendChild(panel);
+ }
+ var meter=$('v32-meter');
+ if(meter&&!$('v49-rank-chip')){
+  var chip=el('div');chip.id='v49-rank-chip';
+  var label=el('span');label.id='v49-chip-label';
+  var track=el('span','v49-chip-xp');var cfill=el('span','v49-chip-fill');cfill.id='v49-chip-fill';cfill.style.display='block';cfill.style.height='100%';
+  track.appendChild(cfill);chip.append(label,track);
+  meter.insertAdjacentElement('afterend',chip);
+ }
+}
+function paint(){
+ ensurePanel();
+ var m=mode(),r=rankFor(minutesOf()),s=state();
+ var ico=$('v49-rank-ico');if(ico)ico.textContent=m.glyph;
+ var name=$('v49-rank-name');if(name)name.textContent=m.glyph+' '+r.name+' · '+r.minutes+' min neste modo';
+ var next=$('v49-rank-next');
+ if(next)next.textContent=r.nextAt==null?'Rank máximo alcançado 👑':'Faltam '+(r.nextAt-r.minutes)+' min pra virar '+r.nextName;
+ var fill=$('v49-xp-fill');if(fill)fill.style.width=r.pct+'%';
+ var list=$('v49-missions');
+ if(list){
+  list.replaceChildren();
+  MISSIONS.forEach(function(mis){
+   var v=s.mission[mis.id]||0,done=v>=mis.goal;
+   var row=el('div','v49-mission'+(done?' done':''));
+   row.append(el('span','v49-check',done?'✓':mis.icon),el('span',null,mis.label),el('small',null,mis.fmt(v)));
+   list.appendChild(row);
+  });
+ }
+ var badge=$('v49-badge');if(badge)badge.classList.toggle('show',!!s.mission.rewarded);
+ var comboEl=$('v49-combo');
+ if(comboEl)comboEl.innerHTML='Combo de habilidade: <b>'+combo+'/3</b> pra forma final <b></b>';
+ if(comboEl&&comboEl.querySelector('b:last-child'))comboEl.querySelector('b:last-child').textContent=m.final;
+ var sw=$('v49-auto-scene');if(sw)sw.setAttribute('aria-checked',String(!!s.autoScene));
+ var chipLabel=$('v49-chip-label');
+ if(chipLabel)chipLabel.textContent='🏆 '+r.name;
+ var chipFill=$('v49-chip-fill');if(chipFill)chipFill.style.width=r.pct+'%';
+}
+/* ===== cenario automatico dia/noite ===== */
+function sceneForHour(h){if(h>=6&&h<12)return 0;if(h>=12&&h<18)return 1;return 2}
+function applyAutoScene(){
+ var s=state();
+ if(!s.autoScene||special())return false;
+ var idx=sceneForHour(new Date().getHours());
+ if(window.__soulV32&&window.__soulV32.sceneIndex()!==idx)window.__soulV32.setScene(idx);
+ return true;
+}
+function setAutoScene(on){
+ var s=state();s.autoScene=!!on;save(s);
+ if(on){applyAutoScene();toast('🌅 Cenário automático ligado: muda com o horário.')}
+ paint();
+ return s.autoScene;
+}
+/* ===== aura por genero/energia ===== */
+var AGITATED=/rock|metal|punk|electronic|eletron|dance|edm|hip|rap|trap|funk|phonk|anime|opening/i;
+var CALM=/lo-?fi|ambient|piano|acoustic|acust|jazz|relax|chill|classical/i;
+function auraLevel(genre,progress,playing,skillOn){
+ if(!playing)return 1;
+ var base=1.12;
+ if(AGITATED.test(genre||''))base=1.45;
+ else if(CALM.test(genre||''))base=1.05;
+ if(progress!=null&&progress>=0.3&&progress<=0.78)base+=0.3; /* refrao */
+ if(skillOn)base+=0.25;
+ if(document.body.classList.contains('v49-final'))base+=0.35;
+ return Math.round(base*100)/100;
+}
+function tickAura(){
+ if(special()){document.body.classList.remove('v49-aura');return}
+ var audio=$('audio');
+ var playing=!!(audio&&!audio.paused&&!audio.ended);
+ var genre='';
+ try{var p=window.soulSoundPlayer;var t=p&&p.getCurrentTrack?p.getCurrentTrack():null;if(t)genre=String(t.genre||'')}catch(e){}
+ var progress=audio&&audio.duration?audio.currentTime/audio.duration:null;
+ var level=auraLevel(genre,progress,playing,document.body.classList.contains('bankai-on'));
+ document.body.style.setProperty('--v49-aura',String(level));
+ document.body.classList.toggle('v49-aura',playing);
+}
+/* ===== carregar energia segurando a habilidade ===== */
+var chargeStart=0,chargeTimer=null,chargeBtn=null,suppressClick=false;
+function chargePct(){return chargeStart?Math.min(1,(Date.now()-chargeStart)/1600):0}
+function startCharge(btn){
+ if(special()||chargeStart)return;
+ chargeBtn=btn;chargeStart=Date.now();
+ btn.classList.add('v49-charging');
+ chargeTimer=setInterval(function(){
+  btn.style.setProperty('--v49-charge',Math.round(chargePct()*100)+'%');
+ },40);
+}
+function endCharge(){
+ if(!chargeStart)return 0;
+ var pct=chargePct(),btn=chargeBtn;
+ clearInterval(chargeTimer);chargeTimer=null;chargeStart=0;chargeBtn=null;
+ if(btn){btn.classList.remove('v49-charging');btn.style.removeProperty('--v49-charge')}
+ return pct;
+}
+document.addEventListener('pointerdown',function(ev){
+ var btn=ev.target.closest&&ev.target.closest('#v24-skill-btn,#bankai');
+ if(btn)startCharge(btn);
+},true);
+document.addEventListener('pointerup',function(ev){
+ if(!chargeStart)return;
+ var pct=endCharge();
+ if(pct>=0.22){
+  suppressClick=true;
+  setTimeout(function(){suppressClick=false},350);
+  if(!document.body.classList.contains('bankai-on')){
+   var real=$('bankai');if(real)real.click();
+  }
+  explode(mode().skill,'energia carregada '+Math.round(pct*100)+'%',3.5+pct*5);
+  useSkill();
+ }
+},true);
+document.addEventListener('pointercancel',function(){endCharge()},true);
+document.addEventListener('click',function(ev){
+ var btn=ev.target.closest&&ev.target.closest('#v24-skill-btn,#bankai');
+ if(btn&&suppressClick){ev.preventDefault();ev.stopPropagation();return}
+ if(btn&&!special()){
+  setTimeout(function(){
+   if(document.body.classList.contains('bankai-on'))useSkill();
+  },80);
+ }
+ var fav=ev.target.closest&&ev.target.closest('#v24-favorite');
+ if(fav&&!special()){
+  setTimeout(function(){
+   if(fav.getAttribute('aria-pressed')==='true')bumpMission('fav',1);
+  },90);
+ }
+},true);
+/* contagem de minutos no modo + aura */
+setInterval(function(){
+ var audio=$('audio');
+ if(audio&&!audio.paused&&!audio.ended&&!document.hidden&&!special())addListen(5);
+ tickAura();
+},5000);
+setInterval(function(){paint();applyAutoScene()},60000);
+if(window.MutationObserver)new MutationObserver(function(){paint()}).observe(document.body,{attributes:true,attributeFilter:['data-soul-theme','class']});
+paint();applyAutoScene();tickAura();
+window.__soulV49={version:49,ranks:RANKS,thresholds:THRESHOLDS,rankFor:rankFor,minutesOf:minutesOf,
+ addListen:addListen,bumpMission:bumpMission,missions:function(){return state().mission},missionsDone:function(){return missionsDone(state())},
+ useSkill:useSkill,combo:function(){return combo},explode:explode,
+ auraLevel:auraLevel,sceneForHour:sceneForHour,setAutoScene:setAutoScene,applyAutoScene:applyAutoScene,
+ chargePct:chargePct,paint:paint,state:state};
 })();
 </script>
 </body></html>
