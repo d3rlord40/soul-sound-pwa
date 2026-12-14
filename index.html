@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v41</p>
+    <p class="soul-update-help-version">Versão do app: v42</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2614,7 +2614,7 @@ function decoratePlaylists(){
      try{bytes+=await downloadTrack(pl2.tracks[i]);ok++}catch(e){fail++}
     }
     dl.disabled=false;
-    status.textContent=ok?('Baixadas '+ok+' música(s) ('+fmtSize(bytes)+'). Total offline: '+fmtSize(totalDownloadSize())+'.'+(fail?' '+fail+' não deu pra baixar (a fonte bloqueou).':'')):('Não deu pra baixar: a fonte dessas músicas bloqueou o download.');
+    status.textContent=ok?((ok===1?'Baixada 1 música':'Baixadas '+ok+' músicas')+' ('+fmtSize(bytes)+'). Total offline: '+fmtSize(totalDownloadSize())+'.'+(fail?' '+fail+' não deu pra baixar (a fonte bloqueou).':'')):('Não deu pra baixar: a fonte dessas músicas bloqueou o download.');
     decoratePlaylists();
    });
    actions2.append(share2,dl);
@@ -2890,7 +2890,7 @@ function renderSettings(){
  settingsView.appendChild(card2);
 
  var card3=el('section','v26-card');card3.appendChild(el('h2',null,'Downloads offline'));
- var dlStatus=el('p','v26-note','Total baixado neste aparelho: '+fmtSize(totalDownloadSize())+' ('+Object.keys(downloads()).length+' música(s)). Baixe pelo ⬇ em qualquer música; elas ficam na seção Baixadas e tocam sem internet.');
+ var dlStatus=el('p','v26-note','Total baixado neste aparelho: '+fmtSize(totalDownloadSize())+' ('+Object.keys(downloads()).length+(Object.keys(downloads()).length===1?' música':' músicas')+'). Baixe pelo ⬇ em qualquer música; elas ficam na seção Baixadas e tocam sem internet.');
  dlStatus.id='v26-downloads-status';
  card3.appendChild(dlStatus);
  var clearDl=btn('v26-btn danger','Apagar todos os downloads');clearDl.id='v26-downloads-clear';clearDl.disabled=Object.keys(downloads()).length===0;
@@ -2903,7 +2903,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v41'));
+ card4.appendChild(el('p','v26-note','Versão do app: v42'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4102,7 +4102,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=41,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=42,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 function lsGet(k){try{return Number(localStorage.getItem(k)||0)}catch(e){return 0}}
 function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
@@ -4236,7 +4236,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v41. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v42. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -5207,7 +5207,7 @@ async function importDuoFromHash(){
   var navBtn=$('soul-playlists-nav');if(navBtn)navBtn.click();
   var who=data.from?(' de '+data.from):'';
   toast(existing
-   ?('Playlist a dois'+who+' juntada 💜 '+added+' música(s) nova(s) entraram, sem repetir.')
+   ?('Playlist a dois'+who+' juntada 💜 '+added+(added===1?' música nova entrou':' músicas novas entraram')+', sem repetir.')
    :('Playlist a dois'+who+' chegou 💜 Adicione suas músicas com ＋ Playlist e depois toque em “Enviar de volta” dentro dela.'));
   return true;
  }catch(e){return false}
@@ -5659,7 +5659,7 @@ function renderDownloads(){
   var total=tracks.reduce(function(a,t){return a+(t.size||0)},0);
   var note=sec.querySelector('.v40-dl-note');
   if(note)note.textContent=tracks.length
-   ?(tracks.length+' música(s) neste aparelho ('+fmtSize(total)+'). Tocam sem internet — é só apertar o ▶.')
+   ?((tracks.length===1?'1 música':tracks.length+' músicas')+' neste aparelho ('+fmtSize(total)+'). Tocam sem internet — é só apertar o ▶.')
    :'Suas músicas offline ficam aqui, neste aparelho.';
   var list=sec.querySelector('.v40-dl-list');if(!list)return;
   list.replaceChildren();
@@ -5842,4 +5842,32 @@ window.__soulV41={version:41,showDownloads:showDownloads,hideDownloads:hideDownl
 })();
 </script>
 
+<style id="soul-v42-style">
+/* v42: Baixadas sem vazar da tela, selinho no canto, rodapé legível */
+/* causa: lista em grade sem coluna limitada — título gigante empurrava play/apagar pra fora */
+.v40-dl-list{grid-template-columns:minmax(0,1fr)!important}
+.v40-downloads{overflow:hidden;max-width:100%}
+.v40-dl-row{min-width:0;max-width:100%;overflow:hidden}
+.v40-dl-info{flex:1 1 0;min-width:0;overflow:hidden}
+.v40-dl-info strong,.v40-dl-info small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v40-dl-row .v40-dl-play,.v40-dl-row .v40-dl-btn,.v40-dl-row img,.v40-dl-row .v40-dl-cover{flex:none!important}
+.v41-dl-head{min-width:0}
+.v41-dl-head h2{min-width:0}
+.v41-play-all{flex:none;white-space:nowrap}
+.v40-dl-status:empty{display:none}
+#downloads-view .v40-downloads{margin:10px 0 14px;padding:16px}
+#downloads-view{padding-bottom:16px}
+/* selinho no canto do botão, sem cobrir o texto Baixadas */
+.v41-badge{top:3px;right:5px;min-width:17px;height:17px;padding:0 4px;font-size:10px;border:2px solid rgba(13,10,20,.55);z-index:2}
+/* rodapé legível em qualquer tema + botão em formato normal */
+footer{color:#f3edff!important;flex-wrap:wrap;align-items:center;row-gap:12px}
+footer span{min-width:0;color:#f3edff!important}
+footer b{color:#fff!important}
+footer .soul-update-help-btn{flex:0 0 auto;white-space:nowrap;border-radius:999px;padding:10px 18px;min-height:44px;color:#fff!important;border-color:#c4b5fd!important;background:rgba(124,58,237,.22)}
+/* varredura: outras listas com o mesmo overflow de grade/flex */
+.audius-results,.discovery-tracks-list,.soul-playlist-tracks,.soul-playlist-picker-list,.v34-list,.v26-list,.soul-queue-list,.v24-queue-list{grid-template-columns:minmax(0,1fr)!important}
+.audius-result,.discovery-track,.soul-playlist-track,.soul-playlist-card,.v26-row,.v30-track,.v34-row,.soul-queue-item,.v24-queue-item,.favorite-card{min-width:0!important;max-width:100%!important;overflow:hidden}
+.trackinfo,.discovery-track-info,.soul-playlist-track-info,.soul-playlist-card-body,.v34-info,.v26-row-info{min-width:0!important;overflow:hidden}
+.trackinfo strong,.trackinfo small,.discovery-track-info strong,.discovery-track-info small,.soul-playlist-track-info strong,.soul-playlist-track-info small,.soul-playlist-card-body strong,.soul-playlist-card-body small,.audius-result strong,.audius-result small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 </body></html>
