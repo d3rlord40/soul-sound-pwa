@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v47</p>
+    <p class="soul-update-help-version">Versão do app: v48</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2918,7 +2918,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v47'));
+ card4.appendChild(el('p','v26-note','Versão do app: v48'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4117,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=47,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=48,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4258,7 +4258,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v47. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v48. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4287,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:46,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:48,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -6275,4 +6275,529 @@ body.v30-special .v47-switch[aria-checked="true"] .v47-switch-track{background:l
 .v47-alarm-warn{margin:5px 2px 0;font-size:12.5px;color:#bdb0d9;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.v47-switch-track,.v47-switch-knob{transition:none}}
 </style>
+
+<style id="soul-v48-style">
+/* v48: mega atualizacao - radio, historico por dia, equalizador, fila, compartilhar */
+.v48-tools{display:inline-flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap}
+.v48-icon-btn{position:relative;width:48px;height:48px;min-height:48px;flex:none;border-radius:50%;border:1px solid rgba(196,181,253,.45);background:rgba(36,26,61,.72);color:#ece4fb;cursor:pointer;padding:0;display:grid;place-items:center;font:inherit;font-size:20px}
+.v48-icon-btn:active{transform:scale(.94)}
+.v48-icon-btn[aria-pressed="true"]{color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);border-color:transparent;box-shadow:0 8px 22px rgba(124,58,237,.4)}
+body.v30-special .v48-icon-btn[aria-pressed="true"]{background:linear-gradient(135deg,#a855f7,#ec4899)}
+.v48-sheet{margin-top:12px;padding:14px;border-radius:16px;border:1px solid rgba(167,139,250,.35);background:rgba(23,18,33,.92);color:#f3edff}
+.v48-sheet h3{margin:0 0 6px;color:#fff;font-size:17px}
+.v48-sheet p{margin:0 0 10px;color:#cdc2e6;font-size:13.5px;line-height:1.45}
+.v48-eq-row{display:flex;gap:8px;flex-wrap:wrap}
+.v48-chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(167,139,250,.45);background:transparent;color:#e9e2ff;font:inherit;font-weight:700;cursor:pointer}
+.v48-chip[aria-pressed="true"]{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-color:transparent}
+body.v30-special .v48-chip[aria-pressed="true"]{background:linear-gradient(135deg,#a855f7,#ec4899)}
+#v48-history{border:1px solid #4c3a6e;border-radius:18px;background:#171221;padding:20px;margin:22px 0}
+#v48-history h3{margin:0 0 4px;color:#fff}
+.v48-hist-sub{color:#cdc2e6;font-size:13.5px;margin:0 0 12px}
+.v48-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.v48-day-head strong{color:#fff;font-size:15px}
+.v48-clear-day{min-height:36px;padding:5px 12px;border-radius:999px;border:1px solid rgba(167,139,250,.4);background:transparent;color:#d8ccf2;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.v48-clear-day.armed{background:#db2777;color:#fff;border-color:transparent}
+.v48-hist-row{display:flex;align-items:center;gap:10px;width:100%;max-width:100%;box-sizing:border-box;padding:7px 8px;border:0;border-radius:12px;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.v48-hist-row:hover,.v48-hist-row:focus-visible{background:rgba(124,58,237,.18)}
+.v48-hist-row img,.v48-hist-cover{flex:none;width:44px;height:44px;border-radius:9px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.v48-hist-tx{flex:1 1 0;min-width:0;overflow:hidden}
+.v48-hist-tx strong,.v48-hist-tx small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v48-hist-tx strong{color:#fff;font-size:15px}
+.v48-hist-tx small{color:#cdc2e6;font-size:13px}
+.v48-hist-time{flex:none;color:#a99bc9;font-size:12.5px}
+.v48-queue-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.v48-qbtn{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid rgba(167,139,250,.45);background:rgba(36,26,61,.72);color:#ece4fb;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.v48-qbtn.armed{background:#db2777;color:#fff;border-color:transparent}
+.v48-move{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;border:1px solid rgba(167,139,250,.4);background:transparent;color:#e9e2ff;cursor:pointer;font-size:15px;padding:0}
+.v48-move:disabled{opacity:.3;cursor:default}
+#v24-queue-sheet .v24-queue-list li{display:flex;align-items:center;gap:6px}
+#v24-queue-sheet .v24-queue-list li>button:first-child{flex:1 1 0;min-width:0;width:auto}
+@media(prefers-reduced-motion:reduce){.v48-icon-btn:active{transform:none}}
+</style>
+<script id="soul-v48-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function lsGet(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var toastTimer=null;
+function toast(msg){
+ var t=$('v44-toast');
+ if(!t){t=el('div','v44-toast');t.id='v44-toast';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t)}
+ t.textContent=msg;t.hidden=false;
+ clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},3400);
+}
+function player(){return window.soulSoundPlayer||null}
+function currentTrack(){var p=player();try{return p&&p.getCurrentTrack?p.getCurrentTrack():null}catch(e){return null}}
+function coverOf(t){
+ if(!t)return '';
+ if(t.artwork_url)return t.artwork_url;
+ if(t.artwork&&(t.artwork['480x480']||t.artwork['150x150']))return t.artwork['480x480']||t.artwork['150x150'];
+ return t.cover||'';
+}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+
+/* ===== 1. Radio do artista ===== */
+function normalizeRadioItem(item){
+ if(!item||typeof item!=='object')return null;
+ var id=String(item.track_id||item.id||'');
+ if(!/^[0-9]+$/.test(id))return null;
+ if(item.is_delete===true||item.is_unlisted===true||item.is_available===false)return null;
+ if(item.is_stream_gated===true||item.stream_conditions)return null;
+ var user=item.user&&typeof item.user==='object'?item.user:{};
+ var art=item.artwork&&typeof item.artwork==='object'?item.artwork:{};
+ return{id:id,title:String(item.title||'Faixa').slice(0,160),
+  creator:String(user.name||user.handle||item.artist_name||item.creator||'').slice(0,160),
+  duration:Number(item.duration)||null,genre:String(item.genre||''),
+  url:'https://api.audius.co/v1/tracks/'+encodeURIComponent(id)+'/stream',
+  artwork_url:art['480x480']||art['150x150']||item.artwork_url||'',
+  source:'Audius',provider:'Audius',
+  foreign_landing_url:item.permalink?('https://audius.co'+(String(item.permalink).charAt(0)==='/'?item.permalink:'/'+item.permalink)):'https://audius.co/'};
+}
+function recentUrls(){
+ var out={};
+ lsGet('soulSoundHistoryV1',[]).slice(0,6).forEach(function(t){if(t&&t.url)out[t.url]=1});
+ return out;
+}
+function radioQueueFrom(items,current){
+ var seen={},out=[],recent=recentUrls();
+ (items||[]).forEach(function(raw){
+  var t=raw&&raw.url&&raw.title&&raw.creator!==undefined&&!/^[0-9]+$/.test(String(raw.track_id||''))?raw:normalizeRadioItem(raw);
+  if(!t||!t.url||seen[t.url])return;
+  if(current&&t.url===current.url)return;
+  seen[t.url]=1;out.push(t);
+ });
+ /* parecidas primeiro: mesmo artista, depois genero; recentes ouvidas vao pro fim */
+ var cArtist=norm(current&&current.creator),cGenre=norm(current&&current.genre);
+ out.sort(function(a,b){
+  function score(t){
+   var s=0;
+   if(cArtist&&norm(t.creator)===cArtist)s+=4;
+   else if(cArtist&&norm(t.creator).indexOf(cArtist)>=0)s+=2;
+   if(cGenre&&norm(t.genre)===cGenre)s+=1;
+   if(recent[t.url])s-=3;
+   return s;
+  }
+  return score(b)-score(a);
+ });
+ return out.slice(0,25);
+}
+var radioBusy=false;
+function startRadio(){
+ var cur=currentTrack();
+ if(!cur){toast('Toque uma música primeiro pra montar a rádio do artista 📻');return Promise.resolve(false)}
+ if(radioBusy)return Promise.resolve(false);
+ radioBusy=true;
+ var artist=String(cur.creator||'').trim();
+ var query=artist||String(cur.title||'').trim();
+ toast('Montando a rádio de '+(artist||'músicas parecidas')+'… 📻');
+ var ctrl=('AbortController' in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},15000):null;
+ function get(q){
+  return fetch('https://api.audius.co/v1/tracks/search?query='+encodeURIComponent(q)+'&limit=30&app_name=SoulSound',
+   {signal:ctrl?ctrl.signal:undefined,mode:'cors',credentials:'omit',cache:'no-store',headers:{Accept:'application/json'}})
+   .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+   .then(function(d){return d&&Array.isArray(d.data)?d.data:[]});
+ }
+ return get(query).then(function(items){
+  var queue=radioQueueFrom(items,cur);
+  if(queue.length>=5)return queue;
+  var extra=cur.genre?String(cur.genre):'';
+  if(!extra)return queue;
+  return get(extra).then(function(more){
+   return radioQueueFrom(items.concat(more),cur);
+  }).catch(function(){return queue});
+ }).then(function(queue){
+  if(timer)clearTimeout(timer);
+  radioBusy=false;
+  if(!queue.length){toast('Não achei músicas parecidas agora. Tente de novo daqui a pouco 📻');return false}
+  var p=player();
+  if(p&&p.playQueue)p.playQueue(queue,0);
+  toast('Rádio de '+(artist||'músicas parecidas')+' no ar 📻 '+queue.length+' músicas na fila.');
+  return true;
+ }).catch(function(){
+  if(timer)clearTimeout(timer);
+  radioBusy=false;
+  toast('A rádio não carregou — confira a internet e tente de novo 📻');
+  return false;
+ });
+}
+
+/* ===== 2. Historico por dia ===== */
+var HIST_KEY='soulSoundHistoryDaysV1';
+function dayKeyOf(ts){
+ var d=new Date(ts);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function readDayHistory(){var v=lsGet(HIST_KEY,[]);return Array.isArray(v)?v:[]}
+function slimTrack(t){
+ return{title:t.title||'Faixa',creator:t.creator||'',url:t.url,source:t.source||t.provider||'',
+  foreign_landing_url:t.foreign_landing_url||'',duration:t.duration||null,artwork_url:coverOf(t)};
+}
+function recordDayHistory(track,at){
+ if(!track||!track.url)return readDayHistory();
+ var ts=typeof at==='number'?at:Date.now();
+ var items=readDayHistory();
+ /* nao duplica a mesma musica seguida em menos de 1 min (play/pause) */
+ if(items.length&&items[0].track&&items[0].track.url===track.url&&ts-items[0].at<60000)return items;
+ items.unshift({day:dayKeyOf(ts),at:ts,track:slimTrack(track)});
+ var cutoff=ts-14*24*60*60*1000;
+ items=items.filter(function(e){return e&&e.at>=cutoff}).slice(0,200);
+ lsSet(HIST_KEY,items);
+ return items;
+}
+function groupHistory(entries,now){
+ var ts=typeof now==='number'?now:Date.now();
+ var today=dayKeyOf(ts),yesterday=dayKeyOf(ts-24*60*60*1000);
+ var groups=[],byDay={};
+ (entries||[]).forEach(function(e){
+  if(!e||!e.track||!e.day)return;
+  if(!byDay[e.day]){
+   var label=e.day===today?'Hoje':e.day===yesterday?'Ontem':formatDay(e.day);
+   byDay[e.day]={day:e.day,label:label,items:[]};
+   groups.push(byDay[e.day]);
+  }
+  byDay[e.day].items.push(e);
+ });
+ groups.sort(function(a,b){return a.day<b.day?1:-1});
+ return groups;
+}
+function formatDay(day){
+ var p=String(day).split('-');
+ if(p.length!==3)return day;
+ var d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+ try{return d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}
+ catch(e){return p[2]+'/'+p[1]+'/'+p[0]}
+}
+function clearDay(day){
+ var items=readDayHistory().filter(function(e){return e.day!==day});
+ lsSet(HIST_KEY,items);
+ histSig='';
+ renderHistoryDays();
+ return items;
+}
+var histSig='';
+function renderHistoryDays(){
+ var view=$('playlists-view');if(!view)return;
+ var entries=readDayHistory();
+ var sig=entries.map(function(e){return e.day+'|'+e.at+'|'+(e.track&&e.track.url)}).join(';');
+ var existing=$('v48-history');
+ if(existing&&sig===histSig&&existing.parentNode===view)return;
+ histSig=sig;
+ var sec=el('section');sec.id='v48-history';
+ sec.appendChild(el('h3',null,'Histórico por dia'));
+ sec.appendChild(el('p','v48-hist-sub','O que você ouviu, organizado por dia. Toque pra ouvir de novo.'));
+ var groups=groupHistory(entries);
+ if(!groups.length){
+  sec.appendChild(el('p','v48-hist-sub','Ainda nada por aqui — toque uma música e ela aparece no dia de hoje.'));
+ }
+ groups.forEach(function(g){
+  var head=el('div','v48-day-head');
+  head.appendChild(el('strong',null,g.label+' · '+g.items.length+(g.items.length===1?' música':' músicas')));
+  var clear=el('button','v48-clear-day','Limpar dia');clear.type='button';
+  clear.setAttribute('aria-label','Limpar histórico de '+g.label);
+  clear.addEventListener('click',function(){
+   if(clear.dataset.armed==='1'){clearDay(g.day);toast('Histórico de '+g.label.toLowerCase()+' limpo.');return}
+   clear.dataset.armed='1';clear.classList.add('armed');clear.textContent='Tem certeza?';
+   setTimeout(function(){delete clear.dataset.armed;clear.classList.remove('armed');clear.textContent='Limpar dia'},4000);
+  });
+  head.appendChild(clear);
+  sec.appendChild(head);
+  g.items.forEach(function(e){
+   var t=e.track;
+   var row=el('button','v48-hist-row');row.type='button';
+   row.setAttribute('aria-label','Tocar '+(t.title||'música'));
+   var src=coverOf(t);
+   if(src){var img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';row.appendChild(img)}
+   else row.appendChild(el('span','v48-hist-cover','♪'));
+   var tx=el('span','v48-hist-tx');
+   tx.append(el('strong',null,t.title||'Faixa'),el('small',null,t.creator||'Artista não informado'));
+   row.appendChild(tx);
+   var when=new Date(e.at);
+   row.appendChild(el('span','v48-hist-time',String(when.getHours()).padStart(2,'0')+':'+String(when.getMinutes()).padStart(2,'0')));
+   row.addEventListener('click',function(){var p=player();if(p)p.playTrack(t)});
+   sec.appendChild(row);
+  });
+ });
+ if(existing)existing.replaceWith(sec);
+ else{
+  var anchor=$('v21-history');
+  if(anchor&&anchor.parentNode===view)view.insertBefore(sec,anchor.nextSibling);
+  else view.appendChild(sec);
+ }
+}
+
+/* ===== 3. Equalizador simples (so onde e seguro) ===== */
+var EQ_PRESETS={
+ normal:{label:'Normal',gains:[0,0,0]},
+ grave:{label:'Grave',gains:[7,0,-2]},
+ vocal:{label:'Vocal',gains:[-3,5,2]},
+ agudo:{label:'Agudo',gains:[-2,0,7]}
+};
+var eqPreset=(function(){var v=lsGet('soulSoundEqV1','normal');return EQ_PRESETS[v]?v:'normal'})();
+var eqCtx=null,eqNodes=null,eqSourced=new WeakSet(),eqWarned=false;
+function eqSafeSource(a){
+ if(!a)return false;
+ var src=a.currentSrc||a.src||'';
+ if(/^blob:/i.test(src))return true; /* baixada/offline: mesma origem */
+ return a.crossOrigin==='anonymous'&&/^https:/i.test(src);
+}
+function applyEqGains(){
+ if(!eqNodes)return;
+ var gains=EQ_PRESETS[eqPreset].gains;
+ eqNodes.forEach(function(node,i){
+  try{
+   if(eqCtx&&node.gain.setTargetAtTime)node.gain.setTargetAtTime(gains[i],eqCtx.currentTime,0.05);
+   else node.gain.value=gains[i];
+  }catch(e){try{node.gain.value=gains[i]}catch(e2){}}
+ });
+}
+function attachEq(){
+ var a=$('audio');
+ if(!a||eqPreset==='normal')return false;
+ if(eqSourced.has(a)){applyEqGains();return true}
+ if(!eqSafeSource(a)){
+  if(!eqWarned){eqWarned=true;toast('Nesta música o equalizador não funciona (a fonte não permite). Numa música baixada ele funciona 🎚️')}
+  return false;
+ }
+ var Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return false;
+ try{
+  if(!eqCtx)eqCtx=new Ctx();
+  if(eqCtx.state==='suspended')eqCtx.resume().catch(function(){});
+  var source=eqCtx.createMediaElementSource(a);
+  var low=eqCtx.createBiquadFilter();low.type='lowshelf';low.frequency.value=200;
+  var mid=eqCtx.createBiquadFilter();mid.type='peaking';mid.frequency.value=1000;mid.Q.value=0.7;
+  var high=eqCtx.createBiquadFilter();high.type='highshelf';high.frequency.value=4000;
+  source.connect(low);low.connect(mid);mid.connect(high);high.connect(eqCtx.destination);
+  eqNodes=[low,mid,high];
+  eqSourced.add(a);
+  applyEqGains();
+  return true;
+ }catch(e){
+  /* elemento ja ligado ao medidor de energia: nao quebra nada, so avisa uma vez */
+  if(!eqWarned){eqWarned=true;toast('O equalizador entra na próxima música 🎚️')}
+  return false;
+ }
+}
+function setEq(name){
+ if(!EQ_PRESETS[name])return eqPreset;
+ eqPreset=name;
+ lsSet('soulSoundEqV1',name);
+ eqWarned=false;
+ paintEq();
+ if(name==='normal'){applyEqGains();toast('Equalizador: Normal 🎚️')}
+ else{
+  var ok=attachEq();
+  toast('Equalizador: '+EQ_PRESETS[name].label+(ok?' 🎚️':' — vale a partir da próxima música 🎚️'));
+ }
+ return eqPreset;
+}
+function paintEq(){
+ var b=$('v48-eq-btn');
+ if(b){
+  b.setAttribute('aria-pressed',String(eqPreset!=='normal'));
+  b.setAttribute('aria-label','Equalizador: '+EQ_PRESETS[eqPreset].label+'. Toque pra mudar');
+  b.title='Equalizador: '+EQ_PRESETS[eqPreset].label;
+ }
+ document.querySelectorAll('.v48-eq-chip').forEach(function(chip){
+  chip.setAttribute('aria-pressed',String(chip.dataset.eq===eqPreset));
+ });
+}
+
+/* ===== 4+6. Fila: reordenar, limpar, embaralhar inteligente ===== */
+function applyQueuePreserving(tracks,index){
+ var p=player();if(!p||!p.playQueue)return false;
+ var a=$('audio');
+ var wasPlaying=a&&!a.paused;
+ var pos=a?a.currentTime||0:0;
+ var ok=p.playQueue(tracks,index);
+ if(ok&&pos>1){
+  var tries=0;
+  var iv=setInterval(function(){
+   tries++;
+   var el2=$('audio');
+   if(el2&&el2.readyState>=1){try{el2.currentTime=pos}catch(e){}clearInterval(iv)}
+   else if(tries>40)clearInterval(iv);
+  },150);
+ }
+ if(ok&&!wasPlaying){
+  setTimeout(function(){var el2=$('audio');if(el2&&!el2.paused)el2.pause()},350);
+ }
+ return ok;
+}
+function queueState(){
+ var p=player();if(!p)return{tracks:[],index:-1};
+ try{return{tracks:p.getTracks()||[],index:p.getCurrentIndex()}}catch(e){return{tracks:[],index:-1}}
+}
+function moveInQueue(fromAbs,toAbs){
+ var st=queueState(),list=st.tracks.slice();
+ if(fromAbs<0||toAbs<0||fromAbs>=list.length||toAbs>=list.length||fromAbs===toAbs)return false;
+ var item=list.splice(fromAbs,1)[0];
+ list.splice(toAbs,0,item);
+ var idx=st.index;
+ if(fromAbs===idx)idx=toAbs;
+ else if(fromAbs<idx&&toAbs>=idx)idx--;
+ else if(fromAbs>idx&&toAbs<=idx)idx++;
+ return applyQueuePreserving(list,idx);
+}
+function clearQueue(){
+ var st=queueState();
+ if(st.index<0||!st.tracks[st.index]){toast('Nenhuma música tocando pra manter na fila.');return false}
+ var ok=applyQueuePreserving([st.tracks[st.index]],0);
+ if(ok)toast('Fila limpa — só a música atual continua 🧹');
+ return ok;
+}
+function smartShuffleList(list,recent){
+ var fresh=[],heard=[];
+ (list||[]).forEach(function(t){
+  if(t&&recent&&recent[t.url])heard.push(t);else fresh.push(t);
+ });
+ function shuffle(arr){
+  for(var i=arr.length-1;i>0;i--){
+   var j=Math.floor(Math.random()*(i+1));
+   var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;
+  }
+  return arr;
+ }
+ return shuffle(fresh).concat(shuffle(heard));
+}
+function smartShuffleQueue(){
+ var st=queueState();
+ if(st.index<0||st.tracks.length-st.index<3){toast('A fila está curta demais pra embaralhar 🔀');return false}
+ var head=st.tracks.slice(0,st.index+1);
+ var tail=smartShuffleList(st.tracks.slice(st.index+1),recentUrls());
+ var ok=applyQueuePreserving(head.concat(tail),st.index);
+ if(ok)toast('Fila embaralhada sem repetir as recentes 🔀✨');
+ return ok;
+}
+function ensureQueueTools(){
+ var sheet=$('v24-queue-sheet');if(!sheet)return;
+ if(!$('v48-queue-tools')){
+  var tools=el('div','v48-queue-tools');tools.id='v48-queue-tools';
+  var sh=el('button','v48-qbtn','🔀 Embaralhar inteligente');sh.type='button';
+  sh.addEventListener('click',smartShuffleQueue);
+  var cl=el('button','v48-qbtn','🧹 Limpar fila');cl.type='button';
+  cl.addEventListener('click',function(){
+   if(cl.dataset.armed==='1'){delete cl.dataset.armed;cl.classList.remove('armed');cl.textContent='🧹 Limpar fila';clearQueue();return}
+   cl.dataset.armed='1';cl.classList.add('armed');cl.textContent='Tem certeza?';
+   setTimeout(function(){delete cl.dataset.armed;cl.classList.remove('armed');cl.textContent='🧹 Limpar fila'},4000);
+  });
+  tools.append(sh,cl);
+  var list=$('v24-queue-list');
+  if(list)sheet.insertBefore(tools,list);else sheet.appendChild(tools);
+ }
+ /* botoes subir/descer em cada linha da fila */
+ var st=queueState();
+ var rows=sheet.querySelectorAll('.v24-queue-list > li');
+ rows.forEach(function(li,rowIdx){
+  if(li.querySelector('.v48-move'))return;
+  var abs=st.index+1+rowIdx;
+  if(abs<0||abs>=st.tracks.length)return;
+  if(!li.querySelector('button'))return;
+  var up=el('button','v48-move','↑');up.type='button';
+  up.setAttribute('aria-label','Subir na fila');
+  up.disabled=rowIdx===0;
+  up.addEventListener('click',function(ev){ev.stopPropagation();moveInQueue(abs,abs-1)});
+  var down=el('button','v48-move','↓');down.type='button';
+  down.setAttribute('aria-label','Descer na fila');
+  down.disabled=abs>=st.tracks.length-1;
+  down.addEventListener('click',function(ev){ev.stopPropagation();moveInQueue(abs,abs+1)});
+  li.append(up,down);
+ });
+}
+
+/* ===== 5. Compartilhar musica ===== */
+function shareText(t){
+ return 'Ouça “'+(t.title||'essa música')+'”'+(t.creator?' de '+t.creator:'')+' no Soul Sound 🎵';
+}
+function shareUrl(t){
+ if(t&&t.foreign_landing_url&&/^https:/i.test(t.foreign_landing_url))return t.foreign_landing_url;
+ return String(location.href||'').split('#')[0];
+}
+function shareTrack(track){
+ var t=track||currentTrack();
+ if(!t){toast('Toque uma música primeiro pra compartilhar 🔗');return Promise.resolve(false)}
+ var data={title:(t.title||'Soul Sound')+' · Soul Sound',text:shareText(t),url:shareUrl(t)};
+ if(navigator.share){
+  return navigator.share(data).then(function(){return true}).catch(function(){return false});
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  return navigator.clipboard.writeText(data.text+' '+data.url).then(function(){
+   toast('Link copiado! Manda pra quem você quiser 🔗');return true;
+  }).catch(function(){toast('Não consegui copiar o link agora.');return false});
+ }
+ toast('Compartilhar não está disponível neste aparelho.');
+ return Promise.resolve(false);
+}
+
+/* ===== botoes so icone na fileira do reprodutor ===== */
+function iconBtn(id,label,emoji){
+ var b=el('button','v48-icon-btn',emoji);b.type='button';b.id=id;
+ b.setAttribute('aria-label',label);b.title=label;
+ return b;
+}
+function ensurePlayerTools(){
+ var bottom=document.querySelector('.v24-bottom-row');
+ if(!bottom||$('v48-tools'))return;
+ var tools=el('span','v48-tools');tools.id='v48-tools';
+ var radioBtn=iconBtn('v48-radio-btn','Rádio do artista: músicas parecidas','📻');
+ radioBtn.addEventListener('click',startRadio);
+ var eqBtn=iconBtn('v48-eq-btn','Equalizador','🎚️');
+ eqBtn.setAttribute('aria-pressed',String(eqPreset!=='normal'));
+ var shareBtn=iconBtn('v48-share-btn','Compartilhar esta música','🔗');
+ shareBtn.addEventListener('click',function(){shareTrack()});
+ tools.append(radioBtn,eqBtn,shareBtn);
+ bottom.appendChild(tools);
+ var sheet=el('section','v48-sheet');sheet.id='v48-eq-sheet';sheet.hidden=true;
+ sheet.setAttribute('aria-label','Equalizador');
+ sheet.appendChild(el('h3',null,'🎚️ Equalizador'));
+ sheet.appendChild(el('p',null,'Escolha um estilo de som. Em músicas baixadas funciona sempre; nas outras, entra quando a fonte permite — sem travar a reprodução.'));
+ var row=el('div','v48-eq-row');
+ Object.keys(EQ_PRESETS).forEach(function(name){
+  var chip=el('button','v48-chip v48-eq-chip',EQ_PRESETS[name].label);chip.type='button';
+  chip.dataset.eq=name;
+  chip.setAttribute('aria-pressed',String(name===eqPreset));
+  chip.addEventListener('click',function(){setEq(name)});
+  row.appendChild(chip);
+ });
+ sheet.appendChild(row);
+ bottom.parentNode.insertBefore(sheet,bottom.nextSibling);
+ eqBtn.addEventListener('click',function(){sheet.hidden=!sheet.hidden;paintEq()});
+ paintEq();
+}
+
+/* ===== manutencao leve ===== */
+var scheduled=false;
+function paint(){
+ scheduled=false;
+ ensurePlayerTools();
+ ensureQueueTools();
+ renderHistoryDays();
+}
+function schedule(){
+ if(scheduled)return;scheduled=true;
+ setTimeout(paint,90);
+}
+if(window.MutationObserver)new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('play',function(ev){
+ var a=$('audio');
+ if(ev.target===a){
+  attachEq();
+  var t=currentTrack();
+  if(t){recordDayHistory(t);schedule()}
+ }
+},true);
+paint();
+window.__soulV48={version:48,
+ startRadio:startRadio,radioQueueFrom:radioQueueFrom,normalizeRadioItem:normalizeRadioItem,
+ recordDayHistory:recordDayHistory,readDayHistory:readDayHistory,groupHistory:groupHistory,
+ clearDay:clearDay,renderHistoryDays:renderHistoryDays,dayKeyOf:dayKeyOf,
+ eqPresets:EQ_PRESETS,eqPreset:function(){return eqPreset},setEq:setEq,eqSafeSource:eqSafeSource,
+ smartShuffleList:smartShuffleList,smartShuffleQueue:smartShuffleQueue,
+ moveInQueue:moveInQueue,clearQueue:clearQueue,
+ shareTrack:shareTrack,shareText:shareText,shareUrl:shareUrl};
+})();
+</script>
 </body></html>
