@@ -288,7 +288,7 @@ const particleCanvas=$('spirit-particles'),particleContext=particleCanvas.getCon
  const confirmWrap=document.getElementById('auth-confirm-wrap'),codeWrap=document.getElementById('auth-code-wrap'),submit=document.getElementById('auth-submit'),switcher=document.getElementById('auth-switch'),forgot=document.getElementById('auth-forgot'),back=document.getElementById('auth-back'),resend=document.getElementById('auth-resend'),message=document.getElementById('auth-message');
  const SESSION_POINTER='soulSoundSupabaseActiveSessionV1',SESSION_PREFIX='soulSoundSupabaseSessionV1:',FAVORITES_PREFIX='soulSoundFavoritesV1:';
 const FAVORITE_EMAIL_SHA256='';
- let mode='login',busy=false,authOp=0,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':location.hash==='#baixadas'?'downloads':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?(location.hash==='#playlists'?'#playlists':location.hash):desiredView==='settings'?'#configuracoes':desiredView==='downloads'?'#baixadas':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
+ let mode='login',busy=false,authOp=0,currentUser=null,currentSession=null,refreshTimer=null,pendingEmail='',refreshPromise=null,recoverySession=null,authGeneration=0,favoriteUser=false,guestMode=false;const GUEST_KEY='soulSoundGuestV1';const desiredView=location.hash==='#reprodutor-view'?'player':location.hash==='#buscar'?'search':(location.hash==='#playlists'||location.hash==='#favoritos'||/^#playlist=/.test(location.hash))?'playlists':location.hash==='#configuracoes'?'settings':location.hash==='#baixadas'?'downloads':'home';const desiredHash=desiredView==='player'?'#reprodutor-view':desiredView==='search'?'#buscar':desiredView==='playlists'?((location.hash==='#playlists'||location.hash==='#favoritos')?location.hash:location.hash):desiredView==='settings'?'#configuracoes':desiredView==='downloads'?'#baixadas':'#inicio-soul';const guestButton=document.getElementById('auth-guest');
  const announce=(text,kind='')=>{message.textContent=String(text||'');if(kind)message.dataset.kind=kind;else delete message.dataset.kind};const fieldErrors={email:document.getElementById('auth-email-error'),password:document.getElementById('auth-password-error'),confirm:document.getElementById('auth-confirm-error'),code:document.getElementById('auth-code-error')};const fieldInputs={email:emailInput,password:passInput,confirm:confirmInput,code:codeInput};function clearFieldErrors(){Object.values(fieldErrors).forEach(el=>{if(el)el.textContent=''});Object.values(fieldInputs).forEach(el=>el.removeAttribute('aria-invalid'))}function showFieldError(field,text){clearFieldErrors();const el=fieldErrors[field],input=fieldInputs[field];if(el)el.textContent=text;if(input){input.setAttribute('aria-invalid','true');input.focus()}}Object.entries(fieldInputs).forEach(([field,input])=>input.addEventListener('input',()=>{if(fieldErrors[field])fieldErrors[field].textContent='';input.removeAttribute('aria-invalid')}));[['auth-password-toggle',passInput],['auth-confirm-toggle',confirmInput]].forEach(([id,input])=>{const btn=document.getElementById(id);btn.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'Ocultar senha':'Mostrar senha';btn.setAttribute('aria-pressed',String(show));input.focus()})});
  const config=window.SOUL_SOUND_SUPABASE_CONFIG&&typeof window.SOUL_SOUND_SUPABASE_CONFIG==='object'?window.SOUL_SOUND_SUPABASE_CONFIG:{};
  function configured(){try{const u=new URL(config.url),key=config.anonKey;if(u.protocol!=='https:'||!u.hostname.includes('.')||u.username||u.password||u.port||typeof key!=='string'||key.length<20||/placeholder|replace.me|your[-_ ]?(project|anon)|sb_secret_|service[_-]?role/i.test(key))return false;const parts=key.split('.');if(parts.length===3){try{const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='service_role')return false}catch{}}return true}catch{return false}}
@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v50</p>
+    <p class="soul-update-help-version">Versão do app: v51</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -627,8 +627,10 @@ footer .soul-update-help-btn{margin-top:0}
   function openHelp(){
     lastFocus=document.activeElement;
     backdrop.hidden=false;
+    var panel=backdrop.querySelector('.soul-update-help-panel');if(panel)panel.scrollTop=0;
     try{history.pushState({soulUpdateHelp:true},'',location.href);pushed=true}catch(e){pushed=false}
-    closeBtn.focus();
+    try{closeBtn.focus({preventScroll:true})}catch(e){closeBtn.focus()}
+    if(panel)panel.scrollTop=0;
   }
   function hideHelp(){
     backdrop.hidden=true;
@@ -2918,7 +2920,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v50'));
+ card4.appendChild(el('p','v26-note','Versão do app: v51'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4117,7 +4119,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=50,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=51,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4258,7 +4260,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v50. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v51. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4287,7 +4289,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:50,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:51,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -7145,6 +7147,34 @@ window.__soulV49={version:49,ranks:RANKS,thresholds:THRESHOLDS,rankFor:rankFor,m
  useSkill:useSkill,combo:function(){return combo},explode:explode,
  auraLevel:auraLevel,sceneForHour:sceneForHour,setAutoScene:setAutoScene,applyAutoScene:applyAutoScene,
  chargePct:chargePct,paint:paint,state:state};
+})();
+</script>
+
+<script id="soul-v51-shortcuts">
+(function(){
+"use strict";
+function goFavorites(){
+ var shell=document.getElementById('app-shell');
+ if(!shell||shell.hidden)return false;
+ var nav=document.getElementById('soul-playlists-nav');
+ if(nav)nav.click();
+ var panel=document.getElementById('favorites-panel');
+ try{history.replaceState({soulSoundView:'playlists',soulShortcut:'favoritos'},'','#favoritos')}catch(e){}
+ if(panel){
+   if(panel.hidden){panel.hidden=false;var e=document.getElementById('favorites-empty');if(e){e.hidden=false;e.textContent='Entre na sua conta para ver suas músicas favoritas aqui.'}}
+   setTimeout(function(){try{panel.scrollIntoView({behavior:'smooth',block:'start'})}catch(err){panel.scrollIntoView()}},120);
+ }
+ return true;
+}
+function handle(){
+ if(location.hash!=='#favoritos')return;
+ if(goFavorites())return;
+ var tries=0;var t=setInterval(function(){tries++;if(goFavorites()||tries>60)clearInterval(t)},250);
+}
+window.addEventListener('hashchange',handle);
+window.addEventListener('popstate',function(){setTimeout(handle,60)});
+handle();
+window.__soulV51={version:51,goFavorites:goFavorites};
 })();
 </script>
 </body></html>
