@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v52</p>
+    <p class="soul-update-help-version">Versão do app: v53</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2920,7 +2920,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v52'));
+ card4.appendChild(el('p','v26-note','Versão do app: v53'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4119,7 +4119,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=52,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=53,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4260,7 +4260,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v52. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v53. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4289,7 +4289,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:52,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:53,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -7177,6 +7177,44 @@ window.addEventListener('hashchange',handle);
 window.addEventListener('popstate',function(){setTimeout(handle,60)});
 handle();
 window.__soulV51={version:51,goFavorites:goFavorites};
+})();
+</script>
+
+<style id="soul-v53-style">
+/* v53: avatares sem estourar em tela larga */
+.v28-avatar-grid{grid-template-columns:repeat(5,minmax(52px,72px))!important;justify-content:start}
+</style>
+<script id="soul-v53-home-route">
+(function(){
+"use strict";
+/* v53: visitante salvo entra antes dos scripts de navegação existirem;
+   o popstate inicial caía em Buscar mesmo com #inicio-soul. Reaplica a rota. */
+function applyInitialRoute(){
+  var shell=document.getElementById('app-shell');
+  if(!shell||shell.hidden)return false;
+  var hash=location.hash;
+  if(hash==='#inicio-soul'||hash===''){
+    var home=document.getElementById('home-view');
+    if(home&&home.hidden&&window.__soulV26&&window.__soulV26.showHome){window.__soulV26.showHome()}
+  }else if(hash==='#configuracoes'){
+    var st=document.getElementById('settings-view');
+    if(st&&st.hidden&&window.__soulV26&&window.__soulV26.showSettings){window.__soulV26.showSettings()}
+  }
+  return true;
+}
+if(!applyInitialRoute()){
+  var tries=0;var t=setInterval(function(){tries++;if(applyInitialRoute()||tries>60)clearInterval(t)},250);
+}
+/* v53: título "Resultados" fica junto dos resultados, não acima do campo de busca */
+var heading=document.getElementById('audius-heading');
+var results=document.getElementById('audius-results');
+if(heading&&results){
+  results.before(heading);
+  var paint=function(){heading.hidden=!results.children.length};
+  paint();
+  if(window.MutationObserver)new MutationObserver(paint).observe(results,{childList:true});
+}
+window.__soulV53={version:53,applyInitialRoute:applyInitialRoute};
 })();
 </script>
 </body></html>
