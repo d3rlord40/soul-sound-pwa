@@ -605,7 +605,7 @@ footer .soul-update-help-btn{margin-top:0}
 <div class="soul-update-help-backdrop" id="soul-update-help" hidden>
   <div class="soul-update-help-panel" role="dialog" aria-modal="true" aria-labelledby="soul-update-help-title">
     <h2 id="soul-update-help-title">Como atualizar o app</h2>
-    <p class="soul-update-help-version">Versão do app: v53</p>
+    <p class="soul-update-help-version">Versão do app: v54</p>
     <ol class="soul-update-help-steps">
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 26a34 34 0 0 1 48 0" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round"/><path d="M17 37a22 22 0 0 1 30 0" fill="none" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="49" r="5" fill="#faf7ff"/></svg></span><span><strong>Passo 1.</strong> Conecte o celular na internet (Wi-Fi ou dados móveis).</span></li>
       <li><span class="soul-update-help-art"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="10" width="28" height="44" rx="6" fill="none" stroke="#e9d5ff" stroke-width="4"/><path d="M32 46V22M23 31l9-9 9 9" fill="none" stroke="#a78bfa" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Passo 2.</strong> Feche o Soul Sound por completo (tire dos apps recentes).</span></li>
@@ -2920,7 +2920,7 @@ function renderSettings(){
  settingsView.appendChild(card3);
 
  var card4=el('section','v26-card');card4.appendChild(el('h2',null,'App e conta'));
- card4.appendChild(el('p','v26-note','Versão do app: v53'));
+ card4.appendChild(el('p','v26-note','Versão do app: v54'));
  var accountLabel=($('auth-account-email')||{}).textContent||'Visitante';if(accountLabel.indexOf('@')>0)accountLabel=profile().name||'Minha conta';
  card4.appendChild(el('p','v26-note','Conta: '+accountLabel));
  var actions=el('div','v26-actions');
@@ -4119,7 +4119,7 @@ setInterval(refresh,1200);
    conteúdo da sessão é um snapshot fixo; não há ponte JS. Reload não troca a
    versão — por isso, no app, o botão recarrega e, se ainda estiver na antiga,
    mostra uma única vez a orientação honesta de fechar/abrir. Nunca em loop. */
-var CURRENT_VERSION=53,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
+var CURRENT_VERSION=54,updateSeen=0,updateBanner=null,checking=false,updateGuidance=false;
 function isNativeApp(){var ua=navigator.userAgent||'';return /; wv\)/i.test(ua)||/SoulSound/i.test(ua)||location.protocol==='file:'||!location.hostname||location.hostname==='appassets.androidplatform.net'}
 /* v45: ponte nativa (APK novo) — SoulNative.update() baixa e aplica a
    atualização sem fechar/abrir o app. Sem ponte, fluxo antigo. */
@@ -4260,7 +4260,7 @@ function placeUpdateCheck(){
   if(!settings.children.length)return;
   var card=el('section','v26-card');card.id='v37-update-card';
   card.appendChild(el('h2',null,'Atualização'));
-  card.appendChild(el('p','v26-note','Versão do app: v53. Toque pra procurar uma versão nova.'));
+  card.appendChild(el('p','v26-note','Versão do app: v54. Toque pra procurar uma versão nova.'));
   host=el('div','v26-actions');card.appendChild(host);settings.appendChild(card);
  }
  var b=el('button','v26-btn','🔄 Procurar atualização');b.type='button';b.id='v37-check-update';
@@ -4289,7 +4289,7 @@ if(settingsObsEl&&window.MutationObserver)new MutationObserver(function(){placeU
 })();
 setTimeout(function(){checkUpdate()},8000);
 window.__soulV31={version:37,isInApp:isInApp,isNativeApp:isNativeApp,openFocusSheet:openSheet,closeFocusSheet:closeSheet,refresh:refresh,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,applyUpdate:applyUpdate};
-window.__soulV37={version:53,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
+window.__soulV37={version:54,nativeBridge:nativeBridge,callNativeUpdate:callNativeUpdate,isNativeApp:isNativeApp,checkUpdate:checkUpdate,showUpdateBanner:showUpdateBanner,showUpdateGuidance:showUpdateGuidance,applyUpdate:applyUpdate,placeUpdateCheck:placeUpdateCheck,currentVersion:CURRENT_VERSION};
 })();
 </script>
 
@@ -7215,6 +7215,72 @@ if(heading&&results){
   if(window.MutationObserver)new MutationObserver(paint).observe(results,{childList:true});
 }
 window.__soulV53={version:53,applyInitialRoute:applyInitialRoute};
+})();
+</script>
+
+<style id="soul-v54-style">
+/* v54: capa que falhou vira degradê bonito, não buraco preto */
+.audius-result .result-cover[hidden]{display:block!important}
+</style>
+<script id="soul-v54-nav-favoritos">
+(function(){
+"use strict";
+/* v54: voltar pra Buscar mantinha o hash da tela anterior (ex.: #configuracoes),
+   porque a tela base já era "search" por baixo; fechar o reprodutor jogava de
+   volta pra Configurações. Agora o hash acompanha a aba. */
+var nav=document.querySelector('.view-nav');
+if(nav)nav.addEventListener('click',function(ev){
+ var b=ev.target.closest&&ev.target.closest('.view-button');if(!b)return;
+ if(b.getAttribute('data-view-target')==='search'&&location.hash!=='#buscar'){
+  try{history.replaceState({soulSoundView:'search'},'','#buscar')}catch(e){}
+ }
+});
+/* v54: favoritos de visitante — o coração guardava neste aparelho, mas a lista
+   dizia "entre na sua conta" e não mostrava nada. Agora mostra e funciona. */
+var GUEST_KEY='soulSoundFavoritesV1:guest';
+function isGuest(){try{return !localStorage.getItem('soulSoundSupabaseActiveSessionV1')}catch(e){return true}}
+function guestFavs(){try{var v=JSON.parse(localStorage.getItem(GUEST_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveGuestFavs(items){try{localStorage.setItem(GUEST_KEY,JSON.stringify(items))}catch(e){}}
+function renderGuestFavs(){
+ if(!isGuest())return;
+ var panel=document.getElementById('favorites-panel');
+ var list=document.getElementById('favorites-list');
+ var empty=document.getElementById('favorites-empty');
+ if(!panel||!list||!empty)return;
+ panel.hidden=false;
+ var items=guestFavs();
+ list.replaceChildren();
+ empty.hidden=items.length>0;
+ empty.textContent='Toque no coração no reprodutor para guardar uma música aqui — fica salva neste aparelho, mesmo como visitante.';
+ items.forEach(function(track,index){
+  var card=document.createElement('article');card.className='audius-result';
+  var title=document.createElement('strong');title.textContent=track.title||'Faixa';
+  var meta=document.createElement('small');meta.textContent=(track.creator||'Autoria não informada')+' · '+(track.source||'Audius');
+  var play=document.createElement('button');play.type='button';play.className='audius-play';play.textContent='▶ Tocar';
+  play.addEventListener('click',function(){if(window.soulSoundPlayer&&window.soulSoundPlayer.playTrack)window.soulSoundPlayer.playTrack(track)});
+  var remove=document.createElement('button');remove.type='button';remove.className='favorite-remove';remove.textContent='Remover';
+  remove.addEventListener('click',function(){var it=guestFavs();it.splice(index,1);saveGuestFavs(it);renderGuestFavs()});
+  card.append(title,meta,play,remove);list.append(card);
+ });
+}
+document.addEventListener('click',function(ev){
+ if(!isGuest())return;
+ var b=ev.target.closest&&ev.target.closest('#audius-results .favorite-add');if(!b)return;
+ var tracks=(window.soulSoundPlayer&&window.soulSoundPlayer.getTracks&&window.soulSoundPlayer.getTracks())||[];
+ var track=tracks[Number(b.dataset.trackIndex)];
+ if(!track||!track.url)return;
+ var items=guestFavs();
+ if(!items.some(function(t){return t&&t.url===track.url})){
+  var art=track.artwork||{};
+  items.push({title:String(track.title||'Faixa').slice(0,300),creator:String(track.creator||'').slice(0,300),source:String(track.source||track.provider||'Audius').slice(0,120),url:String(track.url),foreign_landing_url:String(track.foreign_landing_url||''),duration:track.duration||null,artwork_url:art['480x480']||art['150x150']||track.artwork_url||''});
+  saveGuestFavs(items);
+ }
+ setTimeout(renderGuestFavs,60);
+},true);
+if(nav)nav.addEventListener('click',function(){setTimeout(renderGuestFavs,80)});
+window.addEventListener('hashchange',function(){setTimeout(renderGuestFavs,80)});
+renderGuestFavs();
+window.__soulV54={version:54,renderGuestFavs:renderGuestFavs};
 })();
 </script>
 </body></html>
